@@ -78,7 +78,15 @@ const createImageUploader = (uploadDir, prefix) => {
       const receiveFile = uploader.single(fieldName);
       return (req, res, next) => {
         receiveFile(req, res, (uploadError) => {
-          if (uploadError) return next(uploadError);
+          if (uploadError) {
+            if (uploadError instanceof multer.MulterError) {
+              uploadError.statusCode = uploadError.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
+              if (uploadError.code === 'LIMIT_FILE_SIZE') {
+                uploadError.message = 'Kích thước tệp không được vượt quá 5 MB';
+              }
+            }
+            return next(uploadError);
+          }
           if (!req.file) return next();
 
           fs.readFile(req.file.path, (readError, fileContents) => {

@@ -3,6 +3,7 @@ import { ref, computed, onMounted, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '../../stores/auth';
 import apiClient from '../../services/api';
+import { escapeHtml } from '../../utils/html';
 import Swal from 'sweetalert2';
 import { getGroupLicenseTypes, getLicenseGroup } from '../../utils/licenseGroups';
 
@@ -80,7 +81,7 @@ const startExam = async (license) => {
       });
       Toast.fire({
         icon: 'success',
-        title: `Đã sinh đề thi Hạng ${license.code}! Đang vào phòng thi...`
+        title: `Đã sinh đề thi Hạng ${escapeHtml(license.code)}! Đang vào phòng thi...`
       });
 
       router.push(`/exam/room/${sessionId}`);

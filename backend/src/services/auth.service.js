@@ -17,6 +17,15 @@ const {
 } = require('../utils/loginAttemptStore');
 const { getJwtSecret, JWT_EXPIRES_IN } = require('../config/jwt.config');
 const { deleteAvatarFile } = require('../utils/fileCleanup');
+const {
+  normalizeFullName,
+  normalizePhone,
+  validatePassword
+} = require('../utils/userValidation');
+
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync('not-a-real-account-password', 10);
+const PASSWORD_RESET_REQUEST_MESSAGE = 'Nếu email được đăng ký và tài khoản đang hoạt động, mã xác nhận sẽ được gửi. Vui lòng kiểm tra hộp thư (kể cả thư mục Spam).';
+const INVALID_RESET_OTP_MESSAGE = 'Mã xác nhận không chính xác hoặc đã hết hạn. Vui lòng yêu cầu mã mới.';
 
 /**
  * Lớp Dịch vụ Xác thực & Người dùng (Auth Service Class)
@@ -37,7 +46,7 @@ class AuthService {
         tokenVersion: user.tokenVersion ?? 1
       },
       getJwtSecret(),
-      { expiresIn: JWT_EXPIRES_IN }
+      { algorithm: 'HS256', expiresIn: JWT_EXPIRES_IN }
     );
   }
 
@@ -47,28 +56,22 @@ class AuthService {
    * @returns {Promise<{ message: string }>}
    */
   async sendRegisterOtp({ fullName, email, password, phone, avatar = null }) {
-    // 1. Kiểm tra dữ liệu đầu vào bắt buộc
-    if (!fullName || !fullName.trim()) {
-      throw { statusCode: 400, message: 'Vui lòng nhập họ và tên của bạn' };
-    }
-    if (!email || !email.trim()) {
+    const normalizedFullName = normalizeFullName(fullName, 'Vui lòng nhập họ và tên của bạn');
+    if (typeof email !== 'string' || !email.trim()) {
       throw { statusCode: 400, message: 'Vui lòng cung cấp địa chỉ email' };
     }
-    if (!password) {
+    if (typeof password !== 'string' || !password) {
       throw { statusCode: 400, message: 'Vui lòng nhập mật khẩu' };
     }
 
     const normalizedEmail = email.trim().toLowerCase();
+    const normalizedPassword = validatePassword(password);
+    const normalizedPhone = normalizePhone(phone);
 
     // 2. Kiểm tra định dạng email
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(normalizedEmail)) {
+    if (!emailRegex.test(normalizedEmail) || normalizedEmail.length > 150) {
       throw { statusCode: 400, message: 'Định dạng email không hợp lệ' };
-    }
-
-    // 3. Kiểm tra độ dài mật khẩu tối thiểu
-    if (password.length < 6) {
-      throw { statusCode: 400, message: 'Mật khẩu phải chứa ít nhất 6 ký tự' };
     }
 
     // 4. Kiểm tra email đã tồn tại hay chưa thông qua UserModel
@@ -79,19 +82,19 @@ class AuthService {
 
     // 5. Băm mật khẩu bằng bcrypt trước khi lưu tạm
     const salt = await bcrypt.genSalt(10);
-    const passwordHash = await bcrypt.hash(password, salt);
+    const passwordHash = await bcrypt.hash(normalizedPassword, salt);
 
     // 6. Tạo OTP 6 chữ số và lưu tạm thông tin đăng ký (hiệu lực 3 phút)
     const otp = createRegisterOtp(normalizedEmail, {
-      fullName: fullName.trim(),
+      fullName: normalizedFullName,
       email: email.trim(),
       passwordHash,
-      phone: phone ? phone.trim() : null,
+      phone: normalizedPhone,
       avatar: avatar || null
     });
 
     // 7. Gửi email chứa OTP (non-blocking / fire-and-forget an toàn)
-    sendRegisterOtpEmail(normalizedEmail, otp, fullName.trim()).catch((smtpError) => {
+    sendRegisterOtpEmail(normalizedEmail, otp, normalizedFullName).catch((smtpError) => {
       deleteRegisterOtp(normalizedEmail);
       console.error('[AuthService] Lỗi gửi email OTP đăng ký:', smtpError.message || smtpError);
     });
@@ -160,11 +163,17 @@ class AuthService {
    */
   handleFailedLoginAttempt(email) {
     const failStatus = recordFailedAttempt(email);
+    if (failStatus.capacityExceeded) {
+      throw {
+        statusCode: 503,
+        message: 'Dịch vụ đăng nhập đang quá tải. Vui lòng thử lại sau ít phút.'
+      };
+    }
     if (failStatus.locked) {
       throw {
         statusCode: 429,
         message: `Bạn đã nhập sai mật khẩu 5 lần liên tiếp. Vui lòng đợi ${failStatus.remainingSeconds} giây trước khi thử lại.`,
-        errors: { retryAfter: failStatus.remainingSeconds }
+        errors: { retryAfter: failStatus.remainingSeconds, scope: 'account' }
       };
     }
     throw {
@@ -192,25 +201,24 @@ class AuthService {
       throw {
         statusCode: 429,
         message: `Bạn đã nhập sai mật khẩu quá 5 lần. Vui lòng đợi ${lockStatus.remainingSeconds} giây trước khi thử lại.`,
-        errors: { retryAfter: lockStatus.remainingSeconds }
+        errors: { retryAfter: lockStatus.remainingSeconds, scope: 'account' }
       };
     }
 
     // 1. Tìm người dùng bằng email với cơ chế phân biệt chính xác chữ hoa và chữ thường (caseSensitive = true)
     const user = await UserModel.findByEmail(trimmedEmail, true);
-    if (!user || user.email !== trimmedEmail) {
+    const userMatchesEmail = Boolean(user && user.email === trimmedEmail);
+
+    // So sánh cả email không tồn tại bằng một hash giả để giảm khác biệt thời gian phản hồi.
+    const passwordHash = userMatchesEmail ? user.passwordHash : DUMMY_PASSWORD_HASH;
+    const isMatch = await bcrypt.compare(password, passwordHash);
+    if (!userMatchesEmail || !isMatch) {
       this.handleFailedLoginAttempt(trimmedEmail);
     }
 
-    // 2. Kiểm tra trạng thái hoạt động của tài khoản
+    // Chỉ kiểm tra trạng thái tài khoản sau khi đã so khớp mật khẩu.
     if (!user.isActive) {
       throw { statusCode: 403, message: 'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.' };
-    }
-
-    // 3. So khớp mật khẩu với mã băm bcrypt (bcrypt phân biệt chính xác chữ hoa và chữ thường)
-    const isMatch = await bcrypt.compare(password, user.passwordHash);
-    if (!isMatch) {
-      this.handleFailedLoginAttempt(trimmedEmail);
     }
 
     // 4. Đăng nhập thành công -> xóa bộ đếm sai
@@ -238,28 +246,30 @@ class AuthService {
     return user.toJSON();
   }
 
+  async logout(userId) {
+    const revoked = await UserModel.incrementTokenVersion(userId);
+    if (!revoked) {
+      throw { statusCode: 404, message: 'Tài khoản không còn tồn tại' };
+    }
+    return { message: 'Đăng xuất thành công. Phiên đăng nhập đã bị thu hồi.' };
+  }
+
   /**
    * Cập nhật thông tin cá nhân (Họ và tên, SĐT, Avatar)
    * Tuyệt đối không cho phép đổi email hoặc mật khẩu qua hàm này
    */
   async updateProfile(userId, { fullName, phone, avatar }) {
-    if (!fullName || !fullName.trim()) {
-      throw { statusCode: 400, message: 'Họ và tên không được để trống' };
-    }
+    const normalizedFullName = normalizeFullName(fullName);
+    const trimmedPhone = normalizePhone(phone);
 
     const user = await UserModel.findById(userId);
     if (!user) {
       throw { statusCode: 404, message: 'Không tìm thấy thông tin người dùng' };
     }
 
-    const trimmedPhone = phone ? String(phone).trim() : null;
-    if (trimmedPhone && !/^[0-9+() -]{8,15}$/.test(trimmedPhone)) {
-      throw { statusCode: 400, message: 'Số điện thoại không hợp lệ (từ 8-15 ký tự số)' };
-    }
-
     const previousAvatar = user.avatar;
     const updatedUser = await UserModel.updateProfile(userId, {
-      fullName: fullName.trim(),
+      fullName: normalizedFullName,
       phone: trimmedPhone,
       avatar
     });
@@ -286,12 +296,12 @@ class AuthService {
     // Kiểm tra email có tồn tại trong hệ thống
     const user = await UserModel.findByEmail(normalizedEmail);
     if (!user) {
-      throw { statusCode: 404, message: 'Địa chỉ email này chưa được đăng ký trong hệ thống. Vui lòng kiểm tra lại.' };
+      return { message: PASSWORD_RESET_REQUEST_MESSAGE };
     }
 
     // Kiểm tra tài khoản có bị khóa không
     if (!user.isActive) {
-      throw { statusCode: 403, message: 'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.' };
+      return { message: PASSWORD_RESET_REQUEST_MESSAGE };
     }
 
     // Tạo OTP 6 chữ số, lưu vào store (hết hạn sau 3 phút)
@@ -305,7 +315,7 @@ class AuthService {
       console.error('[AuthService] Lỗi gửi email OTP:', smtpError.message || smtpError);
     });
 
-    return { message: 'Mã xác nhận đã được gửi đến email của bạn. Vui lòng kiểm tra hộp thư (kể cả thư mục Spam).' };
+    return { message: PASSWORD_RESET_REQUEST_MESSAGE };
   }
 
   /**
@@ -323,7 +333,7 @@ class AuthService {
     const result = verifyOtp(normalizedEmail, String(otp).trim());
 
     if (!result.valid) {
-      throw { statusCode: 400, message: result.reason };
+      throw { statusCode: 400, message: INVALID_RESET_OTP_MESSAGE };
     }
 
     return { message: 'Mã xác nhận hợp lệ. Bạn có thể đặt lại mật khẩu.' };
@@ -341,16 +351,14 @@ class AuthService {
       throw { statusCode: 400, message: 'Vui lòng cung cấp đầy đủ email, mã xác nhận và mật khẩu mới' };
     }
 
-    if (newPassword.length < 6) {
-      throw { statusCode: 400, message: 'Mật khẩu mới phải chứa ít nhất 6 ký tự' };
-    }
+    validatePassword(newPassword, 'Mật khẩu mới');
 
     const normalizedEmail = email.trim().toLowerCase();
 
     // Xác minh lại OTP lần cuối trước khi đổi mật khẩu
     const result = verifyOtp(normalizedEmail, String(otp).trim());
     if (!result.valid) {
-      throw { statusCode: 400, message: result.reason };
+      throw { statusCode: 400, message: INVALID_RESET_OTP_MESSAGE };
     }
 
     // Tìm người dùng

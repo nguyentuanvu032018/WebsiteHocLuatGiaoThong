@@ -5,6 +5,11 @@ const LicenseTypeModel = require('../models/licenseType.model');
 const ExamStructureRuleModel = require('../models/examRule.model');
 const TrafficFineModel = require('../models/trafficFine.model');
 const ExcelJS = require('exceljs');
+const {
+  parsePositiveInteger,
+  parsePagination,
+  normalizeImageUrl
+} = require('../utils/inputValidation');
 
 const response = (data, message, statusCode = 200) => ({ data, message, statusCode });
 const createError = (message, statusCode) => {
@@ -370,9 +375,10 @@ class AdminService {
   }
 
   async getSigns({ query }) {
-    const page = Math.max(1, Number(query.page) || 1);
-    const limit = Math.min(100, Math.max(1, Number(query.limit) || 20));
-    const categoryId = query.categoryId ? Number(query.categoryId) : null;
+    const { page, limit } = parsePagination(query, { defaultPage: 1, defaultLimit: 20 });
+    const categoryId = query.categoryId === undefined || query.categoryId === ''
+      ? null
+      : parsePositiveInteger(query.categoryId, 'categoryId');
     const keyword = query.keyword ? String(query.keyword).trim() : '';
     const result = await TrafficSignModel.findWithFilter({ categoryId, keyword, page, limit });
     return response({
@@ -386,15 +392,24 @@ class AdminService {
 
   async createSign({ body, file }) {
     const { categoryId, signCode, name, description } = body || {};
-    const imageUrl = file ? `/uploads/signs/${file.filename}` : (body?.imageUrl || null);
-    const sign = await TrafficSignModel.create({ categoryId, signCode, name, description, imageUrl });
+    const validCategoryId = parsePositiveInteger(categoryId, 'categoryId');
+    const imageUrl = normalizeImageUrl(file ? `/uploads/signs/${file.filename}` : body?.imageUrl);
+    const sign = await TrafficSignModel.create({ categoryId: validCategoryId, signCode, name, description, imageUrl });
     return response({ sign: sign.toJSON() }, 'Thêm biển báo mới thành công', 201);
   }
 
   async updateSign({ params, body, file }) {
     const { categoryId, signCode, name, description } = body || {};
-    const imageUrl = file ? `/uploads/signs/${file.filename}` : (body?.imageUrl || null);
-    const sign = await TrafficSignModel.update(params.id, { categoryId, signCode, name, description, imageUrl });
+    const signId = parsePositiveInteger(params.id, 'ID biển báo');
+    const validCategoryId = parsePositiveInteger(categoryId, 'categoryId');
+    const imageUrl = normalizeImageUrl(file ? `/uploads/signs/${file.filename}` : body?.imageUrl);
+    const sign = await TrafficSignModel.update(signId, {
+      categoryId: validCategoryId,
+      signCode,
+      name,
+      description,
+      imageUrl
+    });
     return response({ sign: sign.toJSON() }, 'Cập nhật biển báo thành công');
   }
 
@@ -404,7 +419,7 @@ class AdminService {
   }
 
   async deleteSign({ params }) {
-    await TrafficSignModel.deleteById(params.id);
+    await TrafficSignModel.deleteById(parsePositiveInteger(params.id, 'ID biển báo'));
     return response({}, 'Xóa biển báo thành công');
   }
 
@@ -414,7 +429,8 @@ class AdminService {
   }
 
   async getChapterById({ params }) {
-    const chapter = await ChapterModel.findById(Number(params.id));
+    const chapterId = parsePositiveInteger(params.id, 'ID chương');
+    const chapter = await ChapterModel.findById(chapterId);
     if (!chapter) throw createError(`Không tìm thấy chương lý thuyết với ID = ${params.id}`, 404);
     return response({ chapter: chapter.toJSON() }, 'Lấy chi tiết chương thành công');
   }
@@ -427,12 +443,13 @@ class AdminService {
 
   async updateChapter({ params, body }) {
     const { title, description, orderNumber } = body || {};
-    const chapter = await ChapterModel.update(Number(params.id), { title, description, orderNumber });
+    const chapterId = parsePositiveInteger(params.id, 'ID chương');
+    const chapter = await ChapterModel.update(chapterId, { title, description, orderNumber });
     return response({ chapter: chapter.toJSON() }, 'Cập nhật chương lý thuyết thành công');
   }
 
   async deleteChapter({ params }) {
-    await ChapterModel.deleteById(Number(params.id));
+    await ChapterModel.deleteById(parsePositiveInteger(params.id, 'ID chương'));
     return response({}, 'Xóa chương lý thuyết thành công');
   }
 
@@ -442,7 +459,8 @@ class AdminService {
   }
 
   async getLicenseTypeById({ params }) {
-    const license = await LicenseTypeModel.findById(Number(params.id), true);
+    const licenseId = parsePositiveInteger(params.id, 'ID hạng bằng');
+    const license = await LicenseTypeModel.findById(licenseId, true);
     if (!license) throw createError('Không tìm thấy phòng thi / hạng bằng', 404);
     return response({ licenseType: license.toJSON() }, 'Lấy chi tiết phòng thi thành công');
   }
@@ -453,23 +471,25 @@ class AdminService {
   }
 
   async updateLicenseType({ params, body }) {
-    const license = await LicenseTypeModel.update(Number(params.id), body);
+    const licenseId = parsePositiveInteger(params.id, 'ID hạng bằng');
+    const license = await LicenseTypeModel.update(licenseId, body);
     return response({ licenseType: license.toJSON() }, 'Cập nhật cấu hình phòng thi thành công');
   }
 
   async toggleLicenseTypeStatus({ params }) {
-    const license = await LicenseTypeModel.toggleActive(Number(params.id));
+    const licenseId = parsePositiveInteger(params.id, 'ID hạng bằng');
+    const license = await LicenseTypeModel.toggleActive(licenseId);
     const statusText = license.isActive ? 'Đã mở phòng thi' : 'Đã đóng phòng thi';
     return response({ licenseType: license.toJSON() }, `${statusText} thành công`);
   }
 
   async deleteLicenseType({ params }) {
-    await LicenseTypeModel.deleteById(Number(params.id));
+    await LicenseTypeModel.deleteById(parsePositiveInteger(params.id, 'ID hạng bằng'));
     return response({}, 'Đã xóa phòng thi sát hạch thành công');
   }
 
   async getLicenseMatrix({ params }) {
-    const licenseId = Number(params.id);
+    const licenseId = parsePositiveInteger(params.id, 'ID hạng bằng');
     const license = await LicenseTypeModel.findById(licenseId);
     if (!license) throw createError('Không tìm thấy phòng thi', 404);
     const chapters = await ChapterModel.findAll();
@@ -492,21 +512,30 @@ class AdminService {
   }
 
   async updateLicenseMatrix({ params, body }) {
-    const { rules } = body;
+    const { rules } = body || {};
     if (!Array.isArray(rules)) {
       throw createError('Dữ liệu ma trận quy tắc không hợp lệ (cần danh sách mảng)', 400);
     }
-    const licenseId = Number(params.id);
+    const licenseId = parsePositiveInteger(params.id, 'ID hạng bằng');
+    const normalizedRules = rules.map(rule => {
+      if (!rule || typeof rule !== 'object') {
+        throw createError('Dữ liệu ma trận quy tắc không hợp lệ', 400);
+      }
+      return {
+        ...rule,
+        chapterId: parsePositiveInteger(rule.chapterId, 'chapterId')
+      };
+    });
     const license = await LicenseTypeModel.findById(licenseId);
     if (!license) throw createError('Không tìm thấy phòng thi', 404);
-    const totalConfiguredQuestions = rules.reduce((sum, rule) => sum + Number(rule.questionCount || 0), 0);
+    const totalConfiguredQuestions = normalizedRules.reduce((sum, rule) => sum + Number(rule.questionCount || 0), 0);
     if (totalConfiguredQuestions !== license.totalQuestions) {
       throw createError(
         `Tổng số câu hỏi trong ma trận (${totalConfiguredQuestions} câu) không khớp với tổng số câu quy định của phòng thi Hạng ${license.code} (${license.totalQuestions} câu). Vui lòng kiểm tra lại.`,
         400
       );
     }
-    await ExamStructureRuleModel.saveRules(licenseId, rules);
+    await ExamStructureRuleModel.saveRules(licenseId, normalizedRules);
     return response({ totalQuestions: totalConfiguredQuestions }, 'Đã lưu cấu hình ma trận đề thi thành công');
   }
 
@@ -514,16 +543,19 @@ class AdminService {
     return response({ categories: await TrafficFineModel.getCategories() }, 'Lấy danh mục nhóm phương tiện xử phạt thành công');
   }
 
-  async getFines({ query }) {
+  async getFines({ query = {} } = {}) {
     const { vehicleType, fineCategoryId, keyword, minFine, maxFine, page = 1, limit = 15 } = query;
+    const pagination = parsePagination({ page, limit }, { defaultPage: 1, defaultLimit: 15 });
     const result = await TrafficFineModel.findWithFilter({
       vehicleType,
-      fineCategoryId: fineCategoryId ? Number(fineCategoryId) : null,
+      fineCategoryId: fineCategoryId === undefined || fineCategoryId === ''
+        ? null
+        : parsePositiveInteger(fineCategoryId, 'fineCategoryId'),
       keyword,
       minFine: minFine ? Number(minFine) : null,
       maxFine: maxFine ? Number(maxFine) : null,
-      page: Number(page),
-      limit: Number(limit)
+      page: pagination.page,
+      limit: pagination.limit
     });
     return response({
       total: result.total,
@@ -535,23 +567,34 @@ class AdminService {
   }
 
   async getFineById({ params }) {
-    const fine = await TrafficFineModel.findById(Number(params.id));
+    const fineId = parsePositiveInteger(params.id, 'ID mức phạt');
+    const fine = await TrafficFineModel.findById(fineId);
     if (!fine) throw createError('Không tìm thấy thông tin mức xử phạt', 404);
     return response({ fine: fine.toJSON() }, 'Lấy chi tiết mức xử phạt thành công');
   }
 
   async createFine({ body }) {
-    const fine = await TrafficFineModel.create(body);
+    const fineCategoryId = parsePositiveInteger(
+      body?.fineCategoryId ?? body?.fine_category_id,
+      'fineCategoryId'
+    );
+    const fine = await TrafficFineModel.create({ ...body, fineCategoryId });
     return response({ fine: fine.toJSON() }, 'Thêm mới mức xử phạt vi phạm thành công', 201);
   }
 
   async updateFine({ params, body }) {
-    const fine = await TrafficFineModel.update(Number(params.id), body);
+    const fineId = parsePositiveInteger(params.id, 'ID mức phạt');
+    const fineCategoryId = body?.fineCategoryId ?? body?.fine_category_id;
+    const updates = { ...body };
+    if (fineCategoryId !== undefined) {
+      updates.fineCategoryId = parsePositiveInteger(fineCategoryId, 'fineCategoryId');
+    }
+    const fine = await TrafficFineModel.update(fineId, updates);
     return response({ fine: fine.toJSON() }, 'Cập nhật mức xử phạt vi phạm thành công');
   }
 
   async deleteFine({ params }) {
-    await TrafficFineModel.deleteById(Number(params.id));
+    await TrafficFineModel.deleteById(parsePositiveInteger(params.id, 'ID mức phạt'));
     return response({}, 'Đã xóa mức xử phạt thành công');
   }
 }

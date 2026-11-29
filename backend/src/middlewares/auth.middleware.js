@@ -21,7 +21,7 @@ async function authMiddleware(req, res, next) {
     }
 
     // 1. Xác thực chữ ký token
-    const decoded = jwt.verify(token, getJwtSecret());
+    const decoded = jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] });
 
     // 2. Tìm kiếm người dùng thông qua UserModel
     const user = await UserModel.findById(decoded.id);

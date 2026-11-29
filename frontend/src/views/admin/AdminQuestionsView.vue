@@ -2,6 +2,7 @@
 import { ref, reactive, onMounted, watch } from 'vue';
 import apiClient, { resolveAssetUrl } from '../../services/api';
 import { useAuthStore } from '../../stores/auth';
+import { escapeHtml } from '../../utils/html';
 import Swal from 'sweetalert2';
 
 const authStore = useAuthStore();
@@ -392,7 +393,7 @@ const handleDeleteQuestion = (q) => {
     title: `Xác nhận xóa câu hỏi #${q.id}?`,
     html: `
       <div class="text-start">
-        <p class="mb-2"><strong>Nội dung:</strong> ${q.content}</p>
+        <p class="mb-2"><strong>Nội dung:</strong> ${escapeHtml(q.content)}</p>
         <p class="small text-danger mb-0">
           <i class="bi bi-exclamation-triangle-fill me-1"></i>
           Hành động này sẽ xóa vĩnh viễn câu hỏi khỏi cơ sở dữ liệu nếu câu hỏi chưa từng xuất hiện trong lịch sử thi.
@@ -429,7 +430,7 @@ const handleDeleteQuestion = (q) => {
               <div class="text-start">
                 <div class="alert alert-danger py-2 px-3 mb-3 small">
                   <strong>Không thể xóa câu hỏi #${q.id}!</strong><br>
-                  ${err.message || 'Câu hỏi này đang được liên kết trong lịch sử làm bài thi của học viên (Bảng exam_session_details).'}
+                  ${escapeHtml(err.message || 'Câu hỏi này đang được liên kết trong lịch sử làm bài thi của học viên (Bảng exam_session_details).')}
                 </div>
                 <p class="small text-secondary mb-3">
                   Theo quy định toàn vẹn dữ liệu cơ sở dữ liệu, không thể xóa một câu hỏi đã có học viên làm bài thi trong quá khứ.
@@ -478,7 +479,7 @@ const handleToggleActive = async (q) => {
     });
     Toast.fire({
       icon: 'success',
-      title: res.message || (q.isActive ? 'Đã kích hoạt câu hỏi' : 'Đã ẩn câu hỏi')
+      title: escapeHtml(res.message || (q.isActive ? 'Đã kích hoạt câu hỏi' : 'Đã ẩn câu hỏi'))
     });
   } catch (err) {
     Swal.fire({

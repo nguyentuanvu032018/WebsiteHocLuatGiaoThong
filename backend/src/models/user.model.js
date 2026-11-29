@@ -215,6 +215,14 @@ class UserModel {
     );
   }
 
+  static async incrementTokenVersion(userId) {
+    const [result] = await pool.query(
+      'UPDATE users SET token_version = token_version + 1, updated_at = NOW() WHERE id = ?',
+      [userId]
+    );
+    return result.affectedRows === 1;
+  }
+
   static async countExamSessions(userId) {
     const [rows] = await pool.query(
       'SELECT COUNT(*) AS exam_count FROM exam_sessions WHERE user_id = ?',

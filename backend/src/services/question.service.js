@@ -1,4 +1,9 @@
 const QuestionModel = require('../models/question.model');
+const {
+  parsePositiveInteger,
+  parsePagination,
+  normalizeImageUrl
+} = require('../utils/inputValidation');
 
 /**
  * Lớp Dịch vụ Quản lý Ngân hàng Câu Hỏi (Question Service)
@@ -11,17 +16,11 @@ class QuestionService {
    * @returns {Promise<{total: number, page: number, limit: number, totalPages: number, questions: Array<Object>}>}
    */
   async getQuestions(query = {}, includeInactive = false) {
-    const page = Math.max(1, parseInt(query.page) || 1);
-    const limit = Math.min(100, Math.max(1, parseInt(query.limit) || 20));
+    const { page, limit } = parsePagination(query, { defaultPage: 1, defaultLimit: 20 });
 
     let chapterId = null;
     if (query.chapterId !== undefined && query.chapterId !== '') {
-      chapterId = Number(query.chapterId);
-      if (isNaN(chapterId) || chapterId <= 0) {
-        const error = new Error('chapterId phải là một số nguyên dương hợp lệ');
-        error.statusCode = 400;
-        throw error;
-      }
+      chapterId = parsePositiveInteger(query.chapterId, 'chapterId');
     }
 
     let isParalysis = null;
@@ -78,12 +77,7 @@ class QuestionService {
    * @returns {Promise<Object>}
    */
   async getQuestionById(id, showAnswer = true, includeInactive = false) {
-    const questionId = Number(id);
-    if (isNaN(questionId) || questionId <= 0) {
-      const error = new Error('ID câu hỏi không hợp lệ');
-      error.statusCode = 400;
-      throw error;
-    }
+    const questionId = parsePositiveInteger(id, 'ID câu hỏi');
 
     const question = await QuestionModel.findById(questionId, true, showAnswer, includeInactive);
     if (!question) {
@@ -106,14 +100,21 @@ class QuestionService {
       ? true
       : ![false, 0, '0', 'false'].includes(data.isActive);
 
-    if (!chapterId || !content || !content.trim()) {
+    if (!chapterId || typeof content !== 'string' || !content.trim()) {
       const error = new Error('Vui lòng cung cấp đầy đủ chapterId và nội dung câu hỏi');
       error.statusCode = 400;
       throw error;
     }
+    const normalizedChapterId = parsePositiveInteger(chapterId, 'chapterId');
+    const normalizedImageUrl = normalizeImageUrl(imageUrl);
 
     if (!Array.isArray(answers) || answers.length < 2) {
       const error = new Error('Câu hỏi phải có tối thiểu 2 phương án đáp án');
+      error.statusCode = 400;
+      throw error;
+    }
+    if (answers.some(answer => !answer || typeof answer.answerText !== 'string' || !answer.answerText.trim())) {
+      const error = new Error('Mỗi phương án đáp án phải có nội dung hợp lệ');
       error.statusCode = 400;
       throw error;
     }
@@ -126,9 +127,9 @@ class QuestionService {
     }
 
     const created = await QuestionModel.create({
-      chapterId: Number(chapterId),
+      chapterId: normalizedChapterId,
       content: content.trim(),
-      imageUrl: imageUrl || null,
+      imageUrl: normalizedImageUrl,
       isParalysis: !!isParalysis,
       explanation: explanation || '',
       isActive,
@@ -145,16 +146,15 @@ class QuestionService {
    * @returns {Promise<Object>}
    */
   async updateQuestion(id, data) {
-    const questionId = Number(id);
-    if (isNaN(questionId) || questionId <= 0) {
-      const error = new Error('ID câu hỏi không hợp lệ');
-      error.statusCode = 400;
-      throw error;
-    }
+    const questionId = parsePositiveInteger(id, 'ID câu hỏi');
 
     const { chapterId, content, imageUrl, isParalysis, explanation, isActive, answers } = data;
+    const normalizedChapterId = chapterId === undefined
+      ? undefined
+      : parsePositiveInteger(chapterId, 'chapterId');
+    const normalizedImageUrl = normalizeImageUrl(imageUrl);
 
-    if (content !== undefined && !content.trim()) {
+    if (content !== undefined && (typeof content !== 'string' || !content.trim())) {
       const error = new Error('Nội dung câu hỏi không được để trống');
       error.statusCode = 400;
       throw error;
@@ -163,6 +163,11 @@ class QuestionService {
     if (Array.isArray(answers)) {
       if (answers.length < 2) {
         const error = new Error('Câu hỏi phải có tối thiểu 2 phương án đáp án');
+        error.statusCode = 400;
+        throw error;
+      }
+      if (answers.some(answer => !answer || typeof answer.answerText !== 'string' || !answer.answerText.trim())) {
+        const error = new Error('Mỗi phương án đáp án phải có nội dung hợp lệ');
         error.statusCode = 400;
         throw error;
       }
@@ -175,9 +180,9 @@ class QuestionService {
     }
 
     const updated = await QuestionModel.update(questionId, {
-      chapterId: chapterId !== undefined ? Number(chapterId) : undefined,
+      chapterId: normalizedChapterId,
       content,
-      imageUrl,
+      imageUrl: normalizedImageUrl,
       isParalysis,
       explanation,
       isActive,
@@ -193,12 +198,7 @@ class QuestionService {
    * @returns {Promise<Object>}
    */
   async deleteQuestion(id) {
-    const questionId = Number(id);
-    if (isNaN(questionId) || questionId <= 0) {
-      const error = new Error('ID câu hỏi không hợp lệ');
-      error.statusCode = 400;
-      throw error;
-    }
+    const questionId = parsePositiveInteger(id, 'ID câu hỏi');
 
     return await QuestionModel.delete(questionId);
   }
@@ -208,12 +208,7 @@ class QuestionService {
    * @param {number|string} id 
    */
   async toggleQuestionActive(id) {
-    const questionId = Number(id);
-    if (isNaN(questionId) || questionId <= 0) {
-      const error = new Error('ID câu hỏi không hợp lệ');
-      error.statusCode = 400;
-      throw error;
-    }
+    const questionId = parsePositiveInteger(id, 'ID câu hỏi');
 
     return await QuestionModel.toggleActive(questionId);
   }

@@ -2,6 +2,7 @@
 import { ref, reactive, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import apiClient from '../../services/api';
+import { escapeHtml } from '../../utils/html';
 import Swal from 'sweetalert2';
 
 const router = useRouter();
@@ -166,7 +167,7 @@ const handleSaveChapter = async () => {
 const handleDeleteChapter = async (chapter) => {
   const result = await Swal.fire({
     title: `Xác nhận xóa?`,
-    html: `Bạn có chắc chắn muốn xóa <strong>${chapter.title}</strong>?<br><span class="text-muted small">Lưu ý: Chỉ có thể xóa chương không có câu hỏi nào trực thuộc.</span>`,
+    html: `Bạn có chắc chắn muốn xóa <strong>${escapeHtml(chapter.title)}</strong>?<br><span class="text-muted small">Lưu ý: Chỉ có thể xóa chương không có câu hỏi nào trực thuộc.</span>`,
     icon: 'warning',
     showCancelButton: true,
     confirmButtonColor: '#dc2626',

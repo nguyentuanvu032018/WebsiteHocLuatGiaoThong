@@ -19,9 +19,9 @@
 | **SEC-02** | Lỗ hổng mức độ **Trung bình (Medium)** *(Đợt 1)* | 2 tasks | `[x]` Hoàn thành (2/2) | Đã xử lý SEC-02.1 & SEC-02.2 |
 | **SEC-03** | Điểm yếu mức độ **Thấp & Vận hành (Low)** *(Đợt 1)* | 2 tasks | `[x]` Hoàn thành (2/2) | Đã xử lý SEC-03.1 & SEC-03.2 |
 | **SEC-04** | Các cơ chế **Đã bảo vệ tốt (Verified)** | 6 tasks | `[x]` Đạt yêu cầu | Đã kiểm chứng trực tiếp trong mã nguồn |
-| **SEC-05** | Lỗ hổng mức độ **Nghiêm trọng (Critical)** *(Đợt 2 - 2026-11-26)* | 2 tasks | `[ ]` Chưa khắc phục (0/2) | `JWT_SECRET` mẫu / lộ API Admin qua proxy & Stored XSS |
-| **SEC-06** | Lỗ hổng mức độ **Cao (High)** *(Đợt 2 - 2026-11-26)* | 5 tasks | `[ ]` Chưa khắc phục (0/5) | Proxy Rate Limit & `/login`, mật khẩu mặc định, AI/Chatbot DoS, `npm audit` |
-| **SEC-07** | Lỗ hổng mức độ **Trung bình (Medium)** *(Đợt 2 - 2026-11-26)* | 6 tasks | `[ ]` Chưa khắc phục (0/6) | Exam time/race, Email HTML injection, JWT logout, User Enum, OTP CSPRNG, Validation |
+| **SEC-05** | Lỗ hổng mức độ **Nghiêm trọng (Critical)** *(Đợt 2 - 2026-11-26)* | 2 tasks | `[x]` Hoàn thành (2/2) | Đã xử lý SEC-05.1 & SEC-05.2 |
+| **SEC-06** | Lỗ hổng mức độ **Cao (High)** *(Đợt 2 - 2026-11-26)* | 5 tasks | `[ ]` Đang xử lý (2/5) | Đã xử lý SEC-06.1 & SEC-06.5; còn 3 mục |
+| **SEC-07** | Lỗ hổng mức độ **Trung bình (Medium)** *(Đợt 2 - 2026-11-26)* | 6 tasks | `[ ]` Đang xử lý (5/6) | Đã xử lý SEC-07.2 đến SEC-07.6; còn SEC-07.1 |
 | **SEC-08** | Điểm yếu mức độ **Thấp & Vận hành (Low)** *(Đợt 2 - 2026-11-26)* | 2 tasks | `[ ]` Chưa khắc phục (0/2) | Dọn ảnh câu hỏi/biển báo, Magic bytes 12B, Vite build, `LIKE` wildcard |
 
 ---
@@ -77,28 +77,28 @@
 
 ### MỐC SEC-05: LỖ HỔNG MỨC ĐỘ NGHIÊM TRỌNG (CRITICAL SEVERITY — RÀ SOÁT 2026-11-26)
 
-- [ ] **SEC-05.1:** Thay thế `JWT_SECRET` trùng chuỗi mẫu công khai & cô lập API quản trị khỏi Vite Proxy / Ngrok
-  - **Vị trí:** `backend/.env`, `Cores/next_step_guide.md`, `frontend/vite.config.js`, `run.bat`, `huong_dan_van_hanh.md`.
+- [x] **SEC-05.1:** Thay thế `JWT_SECRET` trùng chuỗi mẫu công khai & cô lập API quản trị khỏi Vite Proxy / Ngrok — *(Hoàn thành 2026-11-29)*
+  - **Vị trí:** `backend/.env`, `backend/src/config/jwt.config.js`, `backend/src/server.js`, `Cores/next_step_guide.md`, `frontend/vite.config.js`, `frontend/test/vite-proxy-security.test.js`, `run.bat`, `huong_dan_van_hanh.md`.
   - **Vấn đề:**
     - `JWT_SECRET` trong `backend/.env` đang trùng khớp hoàn toàn với chuỗi ví dụ mẫu ghi công khai trong `Cores/next_step_guide.md`, cho phép người biết tài liệu tự ký JWT hợp lệ cho mọi vai trò (`admin` / `student`).
     - Dù chỉ chia sẻ cổng học viên (`5173`) qua Ngrok, `frontend/vite.config.js` proxy toàn bộ `/api` tới `http://localhost:5000`, khiến các endpoint quản trị (`/api/v1/admin/*`, `/api/v1/users/*`, `/api/v1/questions/admin*`) vẫn bị mở công khai ra Internet.
-  - **Hướng khắc phục:** Sinh `JWT_SECRET` ngẫu nhiên tối thiểu 64 ký tự hex (`crypto.randomBytes(64).toString('hex')`); khi chia sẻ demo qua Ngrok cần chặn các đường dẫn `/api/v1/admin` và `/api/v1/users` ở lớp proxy công khai hoặc tách cổng/reverse proxy riêng.
+  - **Đã xử lý:** Thay `JWT_SECRET` trong `.env` local (đang được Git ignore) bằng 64 byte ngẫu nhiên; bỏ secret mẫu khỏi hướng dẫn và thêm lệnh tạo key riêng. Backend từ chối secret dưới 64 ký tự, mặc định chỉ bind `127.0.0.1`; Vite cổng học viên trả 403 cho API quản trị, còn cổng quản trị chỉ bật proxy quản trị khi chạy trên loopback. `run.bat` và hướng dẫn vận hành đã được cập nhật. Việc xoay key làm JWT hiện tại hết hiệu lực, người dùng cần đăng nhập lại; production vẫn cần firewall/reverse proxy tương ứng.
 
-- [ ] **SEC-05.2:** Khắc phục Stored XSS tại Cổng Quản trị & các hộp thoại cảnh báo qua `Swal.fire({ html })`
-  - **Vị trí:** `frontend/src/views/admin/AdminUsersView.vue`, `frontend/src/views/admin/AdminQuestionsView.vue`, `frontend/src/views/admin/AdminSignsView.vue`, `frontend/src/views/admin/AdminChaptersView.vue`, `frontend/src/views/admin/AdminExamRoomsView.vue`, `frontend/src/views/admin/AdminFinesView.vue`, `frontend/src/views/study/ParalysisView.vue`, `backend/src/services/auth.service.js`.
+- [x] **SEC-05.2:** Khắc phục Stored XSS tại Cổng Quản trị & các hộp thoại cảnh báo qua `Swal.fire({ html })` — *(Hoàn thành 2026-11-29)*
+  - **Vị trí:** `frontend/src/utils/html.js`, các hộp thoại trong `frontend/src/views/admin/`, `frontend/src/views/auth/LoginView.vue`, `frontend/src/views/auth/RegisterView.vue`, `frontend/src/views/exam/ExamSelectView.vue`, `frontend/src/views/study/ParalysisView.vue`, `backend/src/utils/userValidation.js`, `backend/src/services/auth.service.js`.
   - **Vấn đề:** Học viên tự đăng ký hoặc cập nhật `fullName` mà không bị lọc/chặn ký tự HTML ở Backend. Khi Admin thao tác Khóa/Mở khóa/Xóa trong `AdminUsersView.vue`, `${u.fullName}` và `${u.email}` được nội suy trực tiếp vào thuộc tính `html:` của `Swal.fire(...)`, cho phép thực thi JavaScript ngay trên trình duyệt Admin (nguy cơ đánh cắp JWT hoặc tự nâng quyền lên `admin`). Các trang Admin khác và `ParalysisView.vue` cũng nội suy raw HTML tương tự (`q.content`, `err.message`, `sign.name`, `chapter.title`, `fine.violationTitle`, `answerText`).
-  - **Hướng khắc phục:** Tạo hàm `escapeHtml` dùng chung ở Frontend để escape `& < > " '` trước khi đưa biến vào `Swal.fire({ html })` (hoặc dùng `text:` / DOM `textContent`); bổ sung kiểm tra ký tự/độ dài `fullName` ở Backend.
+  - **Đã xử lý:** Tạo `escapeHtml` dùng chung và mã hóa các giá trị động trước khi chèn vào `Swal.fire({ html })` hoặc `title`; kiểm tra `fullName` ở Backend (kiểu chuỗi, tối đa 100 ký tự, không chứa ký tự HTML/control) khi đăng ký và cập nhật hồ sơ; bổ sung kiểm thử cho hàm escape và kiểm tra họ tên.
 
 ---
 
 ### MỐC SEC-06: LỖ HỔNG MỨC ĐỘ CAO (HIGH SEVERITY — RÀ SOÁT 2026-11-26)
 
-- [ ] **SEC-06.1:** Khắc phục Rate Limiting sai lệch sau Vite Proxy / Ngrok (`trust proxy`) & bổ sung IP Rate Limiter cho `/auth/login`
-  - **Vị trí:** `backend/src/app.js`, `backend/src/middlewares/rateLimit.middleware.js`, `backend/src/routes/auth.routes.js`, `backend/src/utils/loginAttemptStore.js`, `frontend/vite.config.js`.
+- [x] **SEC-06.1:** Khắc phục Rate Limiting sai lệch sau Vite Proxy / Ngrok (`trust proxy`) & bổ sung IP Rate Limiter cho `/auth/login` — *(Hoàn thành 2026-11-29)*
+  - **Vị trí:** `backend/src/app.js`, `backend/src/middlewares/rateLimit.middleware.js`, `backend/src/routes/auth.routes.js`, `backend/src/services/auth.service.js`, `backend/src/utils/loginAttemptStore.js`, `backend/src/utils/otpStore.js`, `backend/test/login-rate-limit.test.js`, `backend/test/login-lock-scope.test.js`, `backend/test/in-memory-rate-limit-stores.test.js`, `frontend/vite.config.js`, `frontend/src/views/auth/LoginView.vue`, `frontend/test/vite-proxy-security.test.js`.
   - **Vấn đề:**
     - Express chưa bật `trust proxy` và Vite proxy chưa bật `xfwd: true`. Mọi request đi qua Ngrok -> Vite proxy -> Express đều mang IP `127.0.0.1`, khiến toàn bộ người dùng dùng chung 1 hạn mức IP trong `express-rate-limit` (dễ gây Shared-IP DoS cho mọi người dùng khác).
     - `POST /api/v1/auth/login` không có rate limiter theo IP (chỉ khóa theo từng email 30 giây trong `loginAttemptStore`), cho phép password spraying trên nhiều email hoặc làm phình `attemptsMap` trong RAM.
-  - **Hướng khắc phục:** Cấu hình `xfwd: true` ở proxy và `app.set('trust proxy', 1)` (hoặc `'loopback'`), thêm `loginLimiter` theo IP cho `/auth/login`, và giới hạn kích thước tối đa cho `attemptsMap` / `otpStore`.
+  - **Đã xử lý:** Vite proxy bật `xfwd: true`; Express chỉ tin các proxy loopback (`trust proxy: 'loopback'`), không tin tất cả proxy. Thêm `loginLimiter` theo IP cho `POST /api/v1/auth/login` với tối đa 10 lần trong 15 phút; khóa sai theo email hiện có vẫn được giữ. Giới hạn các map theo dõi đăng nhập và OTP ở 10.000 mục, từ chối yêu cầu mới khi đầy và dọn mục hết hạn mỗi phút. Giao diện đăng nhập phân biệt rõ giới hạn theo IP với khóa do nhập sai mật khẩu theo tài khoản, kể cả sau khi tải lại trang. Kiểm thử xác nhận IP client được lấy đúng qua chuỗi proxy mô phỏng, IP giả ở phía trước không chiếm bucket của client thật, IP khác có bucket riêng và các map không vượt giới hạn.
 
 - [ ] **SEC-06.2:** Đổi mật khẩu mặc định yếu (`admin123`), tắt `NODE_ENV=development` khi public & xóa thông tin tài khoản mẫu
   - **Vị trí:** `backend/database/schema.sql`, `frontend/src/views/auth/LoginView.vue`, `backend/.env`, `backend/src/app.js`, `backend/database/seeds/check_encoding.js`, `backend/database/seeds/update_license_codes.js`.
@@ -124,12 +124,10 @@
     - `this.sessions` không giới hạn số lượng session tối đa, `session.history` chỉ `push` mà không cắt bớt mảng (chỉ `slice(-20)` lúc đọc), và `fetch` tới Groq API không có `AbortSignal.timeout`.
   - **Hướng khắc phục:** Gắn `authMiddleware` hoặc cấp `sessionId` bằng `crypto.randomUUID()` từ Backend gắn theo người dùng/phiên; thêm rate limiter cho `/clear`; giới hạn tổng số session, cắt `session.history` tối đa 20 lượt gần nhất và đặt `AbortSignal.timeout` cho `fetch`.
 
-- [ ] **SEC-06.5:** Cập nhật các gói thư viện phụ thuộc có lỗ hổng bảo mật (`npm audit`)
-  - **Vị trí:** `backend/package.json`, `frontend/package.json`.
-  - **Vấn đề:** Kết quả `npm audit` ghi nhận:
-    - Backend: `multer` (`2.0.0 - 2.4.0`, **High**, `GHSA-q7qp-rjg7-q26m`), `body-parser` (`2.0.0 - 2.3.0`, **High**, `GHSA-27r3-jxmh-p828`), `minimatch` (`7.0.0 - 11.0.0` dưới `nodemon`, **Moderate**, `GHSA-g3hv-75wg-m249`).
-    - Frontend: `follow-redirects` (`1.16.0 - 1.16.1` dưới `axios`, **High**, `GHSA-mrwp-f3q8-3g9p`).
-  - **Hướng khắc phục:** Chạy `npm audit fix` ở `backend` và `frontend`, sau đó kiểm thử lại toàn bộ API upload và gọi HTTP.
+- [x] **SEC-06.5:** Cập nhật các gói thư viện phụ thuộc có lỗ hổng bảo mật (`npm audit`) — *(Hoàn thành 2026-11-29)*
+  - **Vị trí:** `backend/package.json`, `backend/package-lock.json`, `frontend/package.json`, `frontend/package-lock.json`.
+  - **Vấn đề:** Audit trước khi cập nhật phát hiện 2 High và 2 Moderate ở Backend (`multer`, `body-parser`, `minimatch` qua `nodemon`) cùng 1 High ở Frontend (`follow-redirects` qua `axios`).
+  - **Đã xử lý:** Cập nhật `multer` lên `2.5.0`, `body-parser` lên `2.4.0`, `follow-redirects` lên `1.16.3`; ghim `nodemon` ở `3.1.11` để tránh nhánh `minimatch` còn lỗ hổng. `npm audit` xác nhận 0 lỗ hổng tại thư mục gốc, Backend và Frontend. Backend test đạt 14/14; Frontend test đạt 6/6 và production build thành công.
 
 ---
 
@@ -140,30 +138,30 @@
   - **Vấn đề:** `submitExamSession` không kiểm tra thời gian thực tế (`NOW() - startedAt`) so với `durationMinutes` và tin tưởng `timeSpentSeconds` từ client; kiểm tra `if (session.submittedAt)` nằm ngoài transaction không dùng `FOR UPDATE` nên 2 request nộp bài song song có thể ghi đè kết quả; không kiểm tra `Array.isArray(answers)` và không đối chiếu `selectedAnswerId` thuộc đúng câu hỏi (dễ gây lỗi khóa ngoại `500` hoặc lưu sai đáp án). *(Lưu ý nghiệp vụ: API ôn tập `GET /api/v1/questions/:id?showAnswer=true` đang công khai nên thí sinh có thể tự tra đáp án nếu gọi API này khi đang thi).*
   - **Hướng khắc phục:** Dùng `SELECT ... FOR UPDATE` trong transaction và `WHERE id = ? AND submitted_at IS NULL`; tính/ràng buộc thời gian từ `started_at` trên server; validate mảng `answers` và xác thực `selectedAnswerId` thuộc danh sách đáp án của câu hỏi tương ứng.
 
-- [ ] **SEC-07.2:** Chống HTML Injection / Phishing trong Email OTP qua trường `fullName`
-  - **Vị trí:** `backend/src/utils/email.service.js`, `backend/src/services/auth.service.js`.
+- [x] **SEC-07.2:** Chống HTML Injection / Phishing trong Email OTP qua trường `fullName` — *(Hoàn thành 2026-11-29)*
+  - **Vị trí:** `backend/src/utils/email.service.js`, `backend/test/email.service.test.js`.
   - **Vấn đề:** `sendOtpEmail` và `sendRegisterOtpEmail` nội suy thẳng `${fullName}` vào HTML email không escape, cho phép kẻ xấu lợi dụng endpoint công khai `/auth/send-register-otp` gửi email chứa liên kết/nội dung HTML giả mạo từ địa chỉ SMTP chính thức của hệ thống.
-  - **Hướng khắc phục:** Escape HTML cho `fullName` trước khi đưa vào template email.
+  - **Đã xử lý:** Escape `&`, `<`, `>`, `"`, `'` cho `fullName` trước khi đưa vào cả hai mẫu email OTP (đăng ký và đặt lại mật khẩu); kiểm thử xác nhận markup không còn được gửi dưới dạng HTML hoạt động.
 
-- [ ] **SEC-07.3:** Bổ sung `/auth/logout` thu hồi JWT (`token_version`), rút ngắn `JWT_EXPIRES_IN` & tăng cường xác thực Token
-  - **Vị trí:** `backend/src/routes/auth.routes.js`, `backend/src/config/jwt.config.js`, `backend/src/middlewares/auth.middleware.js`, `frontend/src/utils/tokenStorage.js`, `frontend/src/views/auth/LoginView.vue`, `frontend/src/stores/auth.js`.
+- [x] **SEC-07.3:** Bổ sung `/auth/logout` thu hồi JWT (`token_version`), rút ngắn `JWT_EXPIRES_IN` & tăng cường xác thực Token — *(Hoàn thành 2026-11-29)*
+  - **Vị trí:** `backend/src/scripts/migrate_token_version.js`, `backend/src/models/user.model.js`, `backend/src/services/auth.service.js`, `backend/src/controllers/auth.controller.js`, `backend/src/routes/auth.routes.js`, `backend/src/config/jwt.config.js`, `backend/src/middlewares/auth.middleware.js`, `backend/test/auth-logout.test.js`, `frontend/src/views/auth/LoginView.vue`, `frontend/src/stores/auth.js`, `frontend/src/components/common/AppNavbar.vue`, `frontend/src/layouts/AdminLayout.vue`, `frontend/src/router/index.js`, `Cores/next_step_guide.md`.
   - **Vấn đề:** Chưa có endpoint `/auth/logout` tăng `token_version` phía server nên JWT cũ vẫn dùng được tối đa `7d` sau khi đăng xuất; học viên mặc định bật `rememberMe = true` (lưu `localStorage`); `jwt.verify` chưa chỉ định tường minh `algorithms: ['HS256']`.
-  - **Hướng khắc phục:** Tạo `POST /api/v1/auth/logout` tăng `token_version`; rút ngắn `JWT_EXPIRES_IN` (hoặc chuyển sang cookie `HttpOnly; Secure; SameSite=Lax`); truyền `{ algorithms: ['HS256'] }` vào `jwt.verify`.
+  - **Đã xử lý:** Thêm `POST /api/v1/auth/logout` có xác thực, tăng `token_version` (được bổ sung bởi migration hiện có) để thu hồi các JWT cũ; cấu hình thời hạn 8 giờ cho JWT cấp mới; chỉ ký và xác minh bằng HS256; tắt mặc định “Ghi nhớ đăng nhập” để token lưu trong `sessionStorage` trừ khi người dùng chủ động bật. Nút đăng xuất gọi Backend và luôn xóa phiên cục bộ; nếu không liên hệ được máy chủ, giao diện cảnh báo token có thể còn hiệu lực trên thiết bị khác đến khi hết hạn. JWT đã cấp trước thay đổi vẫn giữ hạn dùng ghi trong token cho đến khi hết hạn hoặc bị thu hồi.
 
-- [ ] **SEC-07.4:** Khắc phục User Enumeration ở luồng Đăng nhập & Quên mật khẩu
-  - **Vị trí:** `backend/src/services/auth.service.js`.
-  - **Vấn đề:** `loginUser` trả lỗi `403` ("Tài khoản bị khóa") trước khi kiểm tra `bcrypt.compare`; `sendPasswordResetOtp` trả về các mã lỗi khác nhau (`404`/`403`/`200`) giúp dò quét danh sách email tồn tại.
-  - **Hướng khắc phục:** Trong `loginUser`, luôn so khớp mật khẩu trước khi kiểm tra trạng thái khóa; cân nhắc trả phản hồi đồng nhất (`200`) ở `forgot-password`.
+- [x] **SEC-07.4:** Khắc phục User Enumeration ở luồng Đăng nhập & Quên mật khẩu — *(Hoàn thành 2026-11-29)*
+  - **Vị trí:** `backend/src/services/auth.service.js`, `backend/test/user-enumeration.test.js`, `frontend/src/views/auth/ForgotPasswordView.vue`.
+  - **Vấn đề:** `loginUser` trả lỗi `403` ("Tài khoản bị khóa") trước khi kiểm tra `bcrypt.compare`; luồng quên mật khẩu trả mã/trạng thái khác nhau theo email (`404`/`403`/`200`) và nội dung lỗi OTP có thể phân biệt email có OTP đang chờ.
+  - **Đã xử lý:** Đăng nhập luôn chạy `bcrypt.compare` trước khi trả trạng thái tài khoản; email không tồn tại được so với hash giả để giảm lộ thông tin qua thời gian phản hồi. Yêu cầu quên mật khẩu trả cùng thông báo/thành công HTTP 200 cho email không tồn tại, tài khoản bị khóa và tài khoản hợp lệ; chỉ gửi OTP khi tài khoản hợp lệ và đang hoạt động. Xác minh/đặt lại mật khẩu dùng cùng thông báo lỗi chung khi OTP sai hoặc không tồn tại. Giao diện dùng thông báo có điều kiện, không khẳng định OTP đã gửi.
 
-- [ ] **SEC-07.5:** Sinh mã OTP bằng CSPRNG (`crypto.randomInt`) & chuẩn hóa key trong `otpStore.js`
-  - **Vị trí:** `backend/src/utils/otpStore.js`.
+- [x] **SEC-07.5:** Sinh mã OTP bằng CSPRNG (`crypto.randomInt`) & chuẩn hóa key trong `otpStore.js` — *(Hoàn thành 2026-11-29)*
+  - **Vị trí:** `backend/src/utils/otpStore.js`, `backend/test/otp-store.test.js`.
   - **Vấn đề:** `generateOtpCode()` dùng `Math.random()` (không an toàn mật mã); `createOtp` và `deleteOtp` dùng `email.toLowerCase()` thiếu `.trim()` như `verifyEntry`.
-  - **Hướng khắc phục:** Thay bằng `crypto.randomInt(100000, 1000000)` và dùng chung hàm chuẩn hóa `String(email || '').trim().toLowerCase()`.
+  - **Đã xử lý:** Dùng `crypto.randomInt(100000, 1000000)` để sinh mã 6 chữ số; chuẩn hóa email bằng một hàm dùng chung trong cả luồng quên mật khẩu và đăng ký (tạo, xác minh, xóa). Kiểm thử xác nhận mã có 6 chữ số và email có khoảng trắng/chữ hoa vẫn truy cập đúng OTP.
 
-- [ ] **SEC-07.6:** Chuẩn hóa validation đầu vào & xử lý `MulterError` trả `400`/`413`
-  - **Vị trí:** `backend/src/services/admin.service.js`, `backend/src/services/question.service.js`, `backend/src/services/auth.service.js`, `backend/src/middlewares/upload.middleware.js`, `backend/src/app.js`.
-  - **Vấn đề:** `AdminService.getFines` không giới hạn `page`/`limit` (dễ lỗi SQL `500` hoặc truy vấn lớn); `sendRegisterOtp` không kiểm tra định dạng/độ dài `phone`, `fullName` và giới hạn mật khẩu; `MulterError` (vượt 5MB) không có `statusCode` nên trả `500`; `body.imageUrl` chưa kiểm tra scheme URL hợp lệ (`/uploads/...` hoặc `https://`).
-  - **Hướng khắc phục:** Bắt `multer.MulterError` trả `400`/`413`; validate phân trang, ID nguyên dương, độ dài/định dạng `fullName`/`phone`/`password` và scheme `imageUrl`.
+- [x] **SEC-07.6:** Chuẩn hóa validation đầu vào & xử lý `MulterError` trả `400`/`413` — *(Hoàn thành 2026-11-29)*
+  - **Vị trí:** `backend/src/services/admin.service.js`, `backend/src/services/question.service.js`, `backend/src/services/auth.service.js`, `backend/src/utils/inputValidation.js`, `backend/src/utils/userValidation.js`, `backend/src/middlewares/upload.middleware.js`, `backend/test/input-validation.test.js`, `backend/test/user-validation.test.js`, `backend/test/upload.middleware.test.js`.
+  - **Vấn đề:** `AdminService.getFines` chưa kiểm tra giới hạn phân trang; ID chưa được xác thực nhất quán là số nguyên dương; đăng ký chưa kiểm tra `phone` và giới hạn byte mật khẩu theo bcrypt; `MulterError` chưa có `statusCode`; `imageUrl` chưa giới hạn scheme. Họ tên đã được kiểm tra bằng validator dùng chung từ SEC-05.2.
+  - **Đã xử lý:** Áp dụng phân trang hợp lệ với `limit` tối đa 100; xác thực ID an toàn ở các luồng câu hỏi/quản trị và ma trận; dùng chung kiểm tra họ tên, chuẩn hóa số điện thoại (8-15 ký tự), giới hạn mật khẩu 6-72 byte và email theo kích thước cột; chỉ chấp nhận ảnh từ `/uploads/...` an toàn hoặc URL `https://` (tối đa 255 ký tự); ánh xạ lỗi Multer vượt 5MB thành `413`, lỗi Multer khác thành `400`. Toàn bộ 29 backend tests đạt.
 
 ---
 

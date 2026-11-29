@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue';
 import apiClient, { resolveAssetUrl } from '../../services/api';
+import { escapeHtml } from '../../utils/html';
 import Swal from 'sweetalert2';
 
 // State
@@ -113,7 +114,7 @@ const handleSelectAnswer = (question, answer) => {
             Trong kỳ thi sát hạch lý thuyết chính thức, chỉ cần <strong>sai duy nhất 1 câu điểm liệt</strong>, bạn sẽ bị <strong>TRƯỢT NGAY LẬP TỨC</strong> dù tất cả các câu hỏi khác làm đúng 100%.
           </p>
           <div class="p-2 bg-light border rounded small">
-            <strong>Đáp án đúng:</strong> Phương án ${question.answers.find(a => a.isCorrect)?.orderNumber} - "${question.answers.find(a => a.isCorrect)?.answerText}"
+            <strong>Đáp án đúng:</strong> Phương án ${escapeHtml(question.answers.find(a => a.isCorrect)?.orderNumber)} - "${escapeHtml(question.answers.find(a => a.isCorrect)?.answerText)}"
           </div>
         </div>
       `,

@@ -3,6 +3,7 @@ import { ref, onMounted, onUnmounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '../../stores/auth';
 import { isAdminPortal } from '../../utils/portals';
+import { escapeHtml } from '../../utils/html';
 import Swal from 'sweetalert2';
 
 const router = useRouter();
@@ -11,14 +12,16 @@ const authStore = useAuthStore();
 const adminPortal = isAdminPortal();
 
 const LOGIN_LOCK_STORAGE_KEY = 'traffic_exam_login_lock_until';
+const LOGIN_LOCK_SCOPE_STORAGE_KEY = 'traffic_exam_login_lock_scope';
 
 const email = ref('');
 const password = ref('');
-const rememberMe = ref(!adminPortal);
+const rememberMe = ref(false);
 const showPassword = ref(false);
 const isSubmitting = ref(false);
 const errorMessage = ref('');
 const lockSeconds = ref(0);
+const lockScope = ref('unknown');
 let lockTimer = null;
 
 const stopLockCountdown = () => {
@@ -28,11 +31,13 @@ const stopLockCountdown = () => {
   }
 };
 
-const startLockCountdown = (seconds) => {
+const startLockCountdown = (seconds, scope = 'unknown') => {
   stopLockCountdown();
   const duration = Math.max(1, Number(seconds) || 30);
   const lockUntil = Date.now() + duration * 1000;
+  lockScope.value = ['ip', 'account'].includes(scope) ? scope : 'unknown';
   localStorage.setItem(LOGIN_LOCK_STORAGE_KEY, String(lockUntil));
+  localStorage.setItem(LOGIN_LOCK_SCOPE_STORAGE_KEY, lockScope.value);
   lockSeconds.value = duration;
 
   lockTimer = setInterval(() => {
@@ -42,6 +47,7 @@ const startLockCountdown = (seconds) => {
     } else {
       lockSeconds.value = 0;
       localStorage.removeItem(LOGIN_LOCK_STORAGE_KEY);
+      localStorage.removeItem(LOGIN_LOCK_SCOPE_STORAGE_KEY);
       stopLockCountdown();
       errorMessage.value = '';
     }
@@ -56,7 +62,7 @@ onMounted(() => {
     } else if (!adminPortal && !authStore.isAdmin) {
       router.replace('/');
     } else {
-      authStore.logout();
+      authStore.clearLocalSession();
     }
     return;
   }
@@ -64,9 +70,10 @@ onMounted(() => {
   const savedLockUntil = Number(localStorage.getItem(LOGIN_LOCK_STORAGE_KEY) || 0);
   if (savedLockUntil > Date.now()) {
     const remaining = Math.ceil((savedLockUntil - Date.now()) / 1000);
-    startLockCountdown(remaining);
+    startLockCountdown(remaining, localStorage.getItem(LOGIN_LOCK_SCOPE_STORAGE_KEY));
   } else {
     localStorage.removeItem(LOGIN_LOCK_STORAGE_KEY);
+    localStorage.removeItem(LOGIN_LOCK_SCOPE_STORAGE_KEY);
   }
 });
 
@@ -108,12 +115,13 @@ const handleLogin = async () => {
     const res = await authStore.login(email.value.trim(), password.value, rememberMe.value);
 
     if (authStore.isAdmin !== adminPortal) {
-      authStore.logout();
+      authStore.clearLocalSession();
       errorMessage.value = 'Thông tin đăng nhập không chính xác';
       return;
     }
 
     localStorage.removeItem(LOGIN_LOCK_STORAGE_KEY);
+    localStorage.removeItem(LOGIN_LOCK_SCOPE_STORAGE_KEY);
     stopLockCountdown();
     lockSeconds.value = 0;
     
@@ -127,7 +135,7 @@ const handleLogin = async () => {
     });
     Toast.fire({
       icon: 'success',
-      title: `Xin chào, ${res.data.user.fullName}!`
+      title: `Xin chào, ${escapeHtml(res.data.user.fullName)}!`
     });
 
     const redirectPath = adminPortal
@@ -137,7 +145,7 @@ const handleLogin = async () => {
   } catch (error) {
     if (error.statusCode === 429) {
       const retryAfter = error.errors?.retryAfter || 30;
-      startLockCountdown(retryAfter);
+      startLockCountdown(retryAfter, error.errors?.scope);
       errorMessage.value = '';
     } else if (error.statusCode === 403) {
       errorMessage.value = error.message;
@@ -199,7 +207,10 @@ const handleLogin = async () => {
           <div v-if="lockSeconds > 0" class="alert alert-warning d-flex align-items-center small py-2 px-3 mb-3 rounded-3 border-warning" role="alert">
             <i class="bi bi-hourglass-split fs-5 me-2 text-warning-emphasis flex-shrink-0"></i>
             <div>
-              Bạn đã nhập sai mật khẩu quá 5 lần. Vui lòng đợi <strong>{{ lockSeconds }} giây</strong> để thử lại.
+              <template v-if="lockScope === 'ip'">Bạn đã đăng nhập quá nhiều lần từ địa chỉ IP này.</template>
+              <template v-else-if="lockScope === 'account'">Bạn đã nhập sai mật khẩu quá 5 lần cho tài khoản này.</template>
+              <template v-else>Đăng nhập đang bị giới hạn tạm thời.</template>
+              Vui lòng đợi <strong>{{ lockSeconds }} giây</strong> để thử lại.
             </div>
           </div>
 

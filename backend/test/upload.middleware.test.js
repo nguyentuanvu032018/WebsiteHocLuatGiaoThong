@@ -17,10 +17,10 @@ app.use((err, req, res, next) => {
 
 const server = app.listen(0);
 
-function uploadFile(contents, filename) {
+function uploadFile(contents, filename, fieldName = 'avatar') {
   const boundary = `----upload-test-${Date.now()}-${Math.random()}`;
   const body = Buffer.concat([
-    Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="avatar"; filename="${filename}"\r\nContent-Type: image/png\r\n\r\n`),
+    Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="${fieldName}"; filename="${filename}"\r\nContent-Type: image/png\r\n\r\n`),
     contents,
     Buffer.from(`\r\n--${boundary}--\r\n`)
   ]);
@@ -56,6 +56,24 @@ test('rejects HTML disguised as an image and removes the uploaded file', async (
   assert.equal(response.status, 400);
   assert.deepEqual(
     fs.readdirSync(uploadDir).filter((filename) => !filesBefore.has(filename)),
+    []
+  );
+});
+
+test('maps Multer size errors to 413 and other Multer errors to 400', async () => {
+  const filesBefore = new Set(fs.readdirSync(uploadDir));
+  const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const oversizedImage = Buffer.alloc(5 * 1024 * 1024 + 1);
+  oversizedImage.set(signature);
+  const oversizedResponse = await uploadFile(oversizedImage, 'large.png');
+
+  assert.equal(oversizedResponse.status, 413);
+  assert.equal(oversizedResponse.body.message, 'Kích thước tệp không được vượt quá 5 MB');
+
+  const unexpectedFieldResponse = await uploadFile(signature, 'unexpected.png', 'unexpected');
+  assert.equal(unexpectedFieldResponse.status, 400);
+  assert.deepEqual(
+    fs.readdirSync(uploadDir).filter(filename => !filesBefore.has(filename)),
     []
   );
 });

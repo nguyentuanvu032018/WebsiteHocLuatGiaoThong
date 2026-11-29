@@ -135,17 +135,39 @@ export const useAuthStore = defineStore('auth', {
         }
         return this.user;
       } catch {
-        this.logout();
+        this.clearLocalSession();
       }
     },
 
     /**
-     * Đăng xuất khỏi hệ thống
+     * Xóa trạng thái xác thực khỏi trình duyệt
      */
-    logout() {
+    clearLocalSession() {
       this.token = null;
       this.user = null;
       clearAuthSession();
+    },
+
+    /**
+     * Thu hồi JWT ở Backend rồi xóa trạng thái cục bộ.
+     */
+    async logout() {
+      let logoutError = null;
+      try {
+        if (this.token) {
+          await apiClient.post('/auth/logout');
+        }
+      } catch (error) {
+        if (error?.statusCode !== 401) {
+          logoutError = error;
+        }
+      } finally {
+        this.clearLocalSession();
+      }
+
+      if (logoutError) {
+        throw logoutError;
+      }
     }
   }
 });

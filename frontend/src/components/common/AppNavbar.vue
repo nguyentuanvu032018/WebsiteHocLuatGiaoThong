@@ -88,15 +88,23 @@ const handleLogout = async () => {
   });
 
   if (result.isConfirmed) {
-    authStore.logout();
-    Swal.fire({
-      icon: 'success',
-      title: 'Đã đăng xuất',
-      text: 'Hẹn gặp lại bạn!',
-      timer: 1500,
-      showConfirmButton: false
-    });
-    router.push('/login');
+    try {
+      await authStore.logout();
+      await Swal.fire({
+        icon: 'success',
+        title: 'Đã đăng xuất',
+        text: 'Hẹn gặp lại bạn!',
+        timer: 1500,
+        showConfirmButton: false
+      });
+    } catch {
+      await Swal.fire({
+        icon: 'warning',
+        title: 'Đã xóa phiên trên thiết bị',
+        text: 'Phiên có thể còn hiệu lực trên thiết bị khác đến khi hết hạn. Hãy kiểm tra kết nối, đăng nhập lại và thử đăng xuất để thu hồi.'
+      });
+    }
+    await router.push('/login');
   }
 };
 </script>

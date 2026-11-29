@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../../stores/auth';
+import { escapeHtml } from '../../utils/html';
 import Swal from 'sweetalert2';
 
 const router = useRouter();
@@ -186,7 +187,7 @@ const handleRegisterStep1 = async () => {
     });
     Toast.fire({
       icon: 'info',
-      title: res.message || 'Mã xác nhận đã được gửi đến email của bạn!'
+      title: escapeHtml(res.message || 'Mã xác nhận đã được gửi đến email của bạn!')
     });
   } catch (error) {
     errorMessage.value = error.message || 'Không thể gửi mã xác nhận. Vui lòng kiểm tra lại thông tin.';

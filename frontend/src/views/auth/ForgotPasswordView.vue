@@ -241,7 +241,7 @@ async function handleResetPassword() {
               </div>
               <div class="form-text text-secondary mt-2">
                 <i class="bi bi-info-circle me-1"></i>
-                Chúng tôi sẽ gửi mã xác nhận gồm 6 chữ số đến email này.
+                Nếu email đã đăng ký và tài khoản đang hoạt động, chúng tôi sẽ gửi mã xác nhận gồm 6 chữ số.
               </div>
             </div>
 
@@ -257,7 +257,7 @@ async function handleResetPassword() {
           ══════════════════════════════════════ -->
           <form v-if="step === 2" @submit.prevent="handleVerifyOtp">
             <div class="text-center mb-3">
-              <div class="small text-secondary mb-1">Mã xác nhận đã được gửi đến</div>
+              <div class="small text-secondary mb-1">Nếu email hợp lệ và tài khoản đang hoạt động, mã xác nhận sẽ được gửi đến</div>
               <strong class="text-primary">{{ email }}</strong>
             </div>
 

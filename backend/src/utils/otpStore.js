@@ -1,19 +1,36 @@
 /**
  * OTP Store — Lưu trữ mã xác nhận trong bộ nhớ (In-Memory)
  * Mỗi OTP gồm: mã 6 chữ số, thời điểm hết hạn (3 phút), số lần nhập sai (tối đa 5 lần).
- * Tự động dọn dẹp các OTP hết hạn mỗi 5 phút để tránh rò rỉ bộ nhớ.
+ * Tự động dọn dẹp các OTP hết hạn mỗi phút để tránh rò rỉ bộ nhớ.
  */
 
+const { randomInt } = require('node:crypto');
 const { deleteAvatarFile } = require('./fileCleanup');
 
 const OTP_EXPIRE_MS = 3 * 60 * 1000; // 3 phút
 const MAX_OTP_ATTEMPTS = 5; // Tối đa 5 lần nhập sai cho mỗi mã OTP
+const MAX_PENDING_OTP_ENTRIES = 10000;
 
 const store = new Map(); // Map<email, { code, expiresAt, failedAttempts }>
 const registerStore = new Map(); // Map<email, { code, expiresAt, failedAttempts, userData }>
 
+function normalizeEmail(email) {
+  return String(email || '').trim().toLowerCase();
+}
+
+function ensureCapacity(targetMap, key) {
+  if (targetMap.has(key) || store.size + registerStore.size < MAX_PENDING_OTP_ENTRIES) {
+    return;
+  }
+
+  throw {
+    statusCode: 503,
+    message: 'Dịch vụ xác thực đang quá tải. Vui lòng thử lại sau ít phút.'
+  };
+}
+
 function generateOtpCode() {
-  return String(Math.floor(100000 + Math.random() * 900000));
+  return String(randomInt(100000, 1000000));
 }
 
 /**
@@ -24,7 +41,7 @@ function generateOtpCode() {
  * @returns {{ valid: boolean, reason?: string, userData?: Object }}
  */
 function verifyEntry(targetMap, email, code) {
-  const key = String(email || '').trim().toLowerCase();
+  const key = normalizeEmail(email);
   const entry = targetMap.get(key);
   if (!entry) {
     return { valid: false, reason: 'Mã xác nhận không tồn tại hoặc chưa được gửi' };
@@ -63,9 +80,11 @@ function verifyEntry(targetMap, email, code) {
  * @returns {string} code
  */
 function createOtp(email) {
+  const key = normalizeEmail(email);
+  ensureCapacity(store, key);
   const code = generateOtpCode();
   const expiresAt = Date.now() + OTP_EXPIRE_MS;
-  store.set(email.toLowerCase(), { code, expiresAt, failedAttempts: 0 });
+  store.set(key, { code, expiresAt, failedAttempts: 0 });
   return code;
 }
 
@@ -85,7 +104,7 @@ function verifyOtp(email, code) {
  * @param {string} email 
  */
 function deleteOtp(email) {
-  store.delete(email.toLowerCase());
+  store.delete(normalizeEmail(email));
 }
 
 /**
@@ -95,11 +114,12 @@ function deleteOtp(email) {
  * @returns {string} code
  */
 function createRegisterOtp(email, userData) {
-  const key = String(email || '').trim().toLowerCase();
+  const key = normalizeEmail(email);
   const prev = registerStore.get(key);
   if (prev?.userData?.avatar && prev.userData.avatar !== userData?.avatar) {
     deleteAvatarFile(prev.userData.avatar);
   }
+  ensureCapacity(registerStore, key);
   const code = generateOtpCode();
   const expiresAt = Date.now() + OTP_EXPIRE_MS;
   registerStore.set(key, { code, expiresAt, failedAttempts: 0, userData });
@@ -122,7 +142,7 @@ function verifyRegisterOtp(email, code) {
  * @param {{ keepAvatar?: boolean }} options
  */
 function deleteRegisterOtp(email, { keepAvatar = false } = {}) {
-  const key = String(email || '').trim().toLowerCase();
+  const key = normalizeEmail(email);
   const entry = registerStore.get(key);
   if (!keepAvatar && entry?.userData?.avatar) {
     deleteAvatarFile(entry.userData.avatar);
@@ -131,7 +151,7 @@ function deleteRegisterOtp(email, { keepAvatar = false } = {}) {
 }
 
 /**
- * Dọn dẹp định kỳ các OTP hết hạn (mỗi 5 phút)
+ * Dọn dẹp định kỳ các OTP hết hạn (mỗi phút)
  */
 const cleanupTimer = setInterval(() => {
   const now = Date.now();
@@ -148,11 +168,12 @@ const cleanupTimer = setInterval(() => {
       registerStore.delete(email);
     }
   }
-}, 5 * 60 * 1000);
+}, 60 * 1000);
 if (typeof cleanupTimer.unref === 'function') cleanupTimer.unref();
 
 module.exports = { 
   MAX_OTP_ATTEMPTS,
+  MAX_PENDING_OTP_ENTRIES,
   createOtp, 
   verifyOtp, 
   deleteOtp,

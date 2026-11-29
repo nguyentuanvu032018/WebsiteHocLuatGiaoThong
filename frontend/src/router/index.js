@@ -221,7 +221,7 @@ router.beforeEach((to) => {
   if (to.meta?.guestOnly && authStore.isAuthenticated) {
     if (adminPortal && authStore.isAdmin) return '/admin/dashboard';
     if (!adminPortal && !authStore.isAdmin) return '/';
-    authStore.logout();
+    authStore.clearLocalSession();
   }
 
   // 2. Tuyến đường yêu cầu đăng nhập (requiresAuth)

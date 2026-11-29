@@ -2,6 +2,7 @@
 import { ref, reactive, computed, onMounted, watch } from 'vue';
 import { useAuthStore } from '../../stores/auth';
 import apiClient, { resolveAssetUrl } from '../../services/api';
+import { escapeHtml } from '../../utils/html';
 import Swal from 'sweetalert2';
 
 const authStore = useAuthStore();
@@ -117,8 +118,8 @@ const handleToggleLock = (u) => {
     title: `Xác nhận ${actionText}?`,
     html: `
       <div class="text-start">
-        <p class="mb-1"><strong>Họ tên:</strong> ${u.fullName}</p>
-        <p class="mb-2"><strong>Email:</strong> ${u.email}</p>
+        <p class="mb-1"><strong>Họ tên:</strong> ${escapeHtml(u.fullName)}</p>
+        <p class="mb-2"><strong>Email:</strong> ${escapeHtml(u.email)}</p>
         <p class="small text-secondary mb-0">
           ${isLocking 
             ? 'Người dùng này sẽ bị từ chối đăng nhập vào hệ thống ngay lập tức.' 
@@ -147,7 +148,7 @@ const handleToggleLock = (u) => {
         });
         Toast.fire({
           icon: 'success',
-          title: res.message || (u.isActive ? 'Đã mở khóa tài khoản' : 'Đã khóa tài khoản')
+          title: escapeHtml(res.message || (u.isActive ? 'Đã mở khóa tài khoản' : 'Đã khóa tài khoản'))
         });
       } catch (err) {
         Swal.fire({
@@ -221,8 +222,8 @@ const handleDeleteUser = (u) => {
     title: `Xác nhận xóa tài khoản #${u.id}?`,
     html: `
       <div class="text-start">
-        <p class="mb-1"><strong>Họ tên:</strong> ${u.fullName}</p>
-        <p class="mb-2"><strong>Email:</strong> ${u.email}</p>
+        <p class="mb-1"><strong>Họ tên:</strong> ${escapeHtml(u.fullName)}</p>
+        <p class="mb-2"><strong>Email:</strong> ${escapeHtml(u.email)}</p>
         <p class="small text-danger mb-0">
           <i class="bi bi-exclamation-triangle-fill me-1"></i>
           Hành động này sẽ xóa hoàn toàn tài khoản khỏi cơ sở dữ liệu nếu người dùng chưa có dữ liệu bài thi.
@@ -258,8 +259,8 @@ const handleDeleteUser = (u) => {
             html: `
               <div class="text-start">
                 <div class="alert alert-danger py-2 px-3 mb-3 small">
-                  <strong>Không thể xóa tài khoản của ${u.fullName}!</strong><br>
-                  ${err.message || 'Tài khoản này đã có lịch sử làm bài thi trong hệ thống (bảng exam_sessions).'}
+                  <strong>Không thể xóa tài khoản của ${escapeHtml(u.fullName)}!</strong><br>
+                  ${escapeHtml(err.message || 'Tài khoản này đã có lịch sử làm bài thi trong hệ thống (bảng exam_sessions).')}
                 </div>
                 <p class="small text-secondary mb-3">
                   Để đảm bảo tính toàn vẹn dữ liệu và bảo lưu lịch sử thi sát hạch, cơ sở dữ liệu không cho phép xóa tài khoản này.

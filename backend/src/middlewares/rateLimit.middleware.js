@@ -5,7 +5,7 @@ const { errorResponse } = require('../utils/apiResponse');
  * Factory tạo middleware giới hạn tần suất request (Rate Limiter)
  * Chuẩn hóa phản hồi lỗi theo apiResponse (HTTP 429)
  */
-function createRateLimiter({ windowMs, max, message }) {
+function createRateLimiter({ windowMs, max, message, scope }) {
   return rateLimit({
     windowMs,
     max,
@@ -13,7 +13,8 @@ function createRateLimiter({ windowMs, max, message }) {
     legacyHeaders: false,
     handler: (req, res) => {
       return errorResponse(res, message, 429, {
-        retryAfter: Math.ceil(windowMs / 1000)
+        retryAfter: Math.ceil(windowMs / 1000),
+        ...(scope ? { scope } : {})
       });
     }
   });
@@ -47,10 +48,19 @@ const aiRecognitionLimiter = createRateLimiter({
   message: 'Bạn đang gửi yêu cầu nhận diện quá nhanh. Vui lòng đợi 1 phút trước khi thử lại.'
 });
 
+// Giới hạn đăng nhập theo IP: tối đa 10 lần trong 15 phút
+const loginLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: 'Bạn đã đăng nhập quá nhiều lần từ địa chỉ IP này.',
+  scope: 'ip'
+});
+
 module.exports = {
   createRateLimiter,
   otpSendLimiter,
   otpVerifyLimiter,
   chatbotLimiter,
-  aiRecognitionLimiter
+  aiRecognitionLimiter,
+  loginLimiter
 };

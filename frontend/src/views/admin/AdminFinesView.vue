@@ -2,6 +2,7 @@
 import { ref, reactive, computed, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import apiClient from '../../services/api';
+import { escapeHtml } from '../../utils/html';
 import Swal from 'sweetalert2';
 
 const router = useRouter();
@@ -254,7 +255,7 @@ const handleSaveFine = async () => {
 const handleDeleteFine = async (fine) => {
   const result = await Swal.fire({
     title: 'Xác nhận xóa mức phạt?',
-    html: `Bạn có chắc chắn muốn xóa hành vi vi phạm:<br><strong class="text-danger">${fine.violationTitle}</strong>?<br><span class="text-muted small">Thao tác này không thể hoàn tác.</span>`,
+    html: `Bạn có chắc chắn muốn xóa hành vi vi phạm:<br><strong class="text-danger">${escapeHtml(fine.violationTitle)}</strong>?<br><span class="text-muted small">Thao tác này không thể hoàn tác.</span>`,
     icon: 'warning',
     showCancelButton: true,
     confirmButtonColor: '#ef4444',

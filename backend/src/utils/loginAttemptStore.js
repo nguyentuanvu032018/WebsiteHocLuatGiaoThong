@@ -6,6 +6,7 @@
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCK_DURATION_MS = 30 * 1000; // 30 giây
 const ENTRY_TTL_MS = 15 * 60 * 1000; // Tự dọn sau 15 phút không hoạt động
+const MAX_TRACKED_EMAILS = 10000;
 
 const attemptsMap = new Map(); // Map<key, { count, lockedUntil, lastAttemptAt }>
 
@@ -60,6 +61,15 @@ function recordFailedAttempt(email) {
     };
   }
 
+  if (!attemptsMap.has(key) && attemptsMap.size >= MAX_TRACKED_EMAILS) {
+    return {
+      locked: false,
+      remainingSeconds: 0,
+      remainingAttempts: 0,
+      capacityExceeded: true
+    };
+  }
+
   const prev = attemptsMap.get(key) || { count: 0, lockedUntil: null, lastAttemptAt: Date.now() };
   const nextCount = prev.count + 1;
 
@@ -111,12 +121,13 @@ const cleanupTimer = setInterval(() => {
       attemptsMap.delete(key);
     }
   }
-}, 5 * 60 * 1000);
+}, 60 * 1000);
 if (typeof cleanupTimer.unref === 'function') cleanupTimer.unref();
 
 module.exports = {
   MAX_FAILED_ATTEMPTS,
   LOCK_DURATION_MS,
+  MAX_TRACKED_EMAILS,
   checkLoginLock,
   recordFailedAttempt,
   clearFailedAttempts

@@ -2,6 +2,7 @@
 import { ref, reactive, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import apiClient from '../../services/api';
+import { escapeHtml } from '../../utils/html';
 import Swal from 'sweetalert2';
 
 const router = useRouter();
@@ -265,14 +266,14 @@ const handleDeleteRoom = async (room) => {
     Swal.fire({
       icon: 'warning',
       title: 'Không thể xóa phòng thi',
-      html: `Phòng thi <strong>Hạng ${room.code}</strong> hiện đã có <strong>${room.totalSessions} lượt thi</strong> của học viên.<br><br><span class="text-secondary small">Để bảo toàn dữ liệu lịch sử thi cử, bạn chỉ có thể chọn <strong>"Đóng phòng thi"</strong> thay vì xóa khỏi hệ thống.</span>`,
+      html: `Phòng thi <strong>Hạng ${escapeHtml(room.code)}</strong> hiện đã có <strong>${escapeHtml(room.totalSessions)} lượt thi</strong> của học viên.<br><br><span class="text-secondary small">Để bảo toàn dữ liệu lịch sử thi cử, bạn chỉ có thể chọn <strong>"Đóng phòng thi"</strong> thay vì xóa khỏi hệ thống.</span>`,
       confirmButtonText: 'Đã hiểu'
     });
     return;
   }
 
   const result = await Swal.fire({
-    title: `Xóa phòng thi Hạng ${room.code}?`,
+    title: `Xóa phòng thi Hạng ${escapeHtml(room.code)}?`,
     text: `Bạn có chắc chắn muốn xóa phòng thi "${room.name}"? Ma trận đề thi liên quan sẽ bị xóa theo.`,
     icon: 'warning',
     showCancelButton: true,
@@ -356,7 +357,7 @@ const handleSaveMatrix = async () => {
     Swal.fire({
       icon: 'warning',
       title: 'Tổng số câu chưa khớp',
-      html: `Hiện tại ma trận đang phân bổ <strong>${total} câu</strong>, nhưng phòng thi Hạng <strong>${selectedRoom.value.code}</strong> quy định <strong>${target} câu</strong>.<br>Vui lòng điều chỉnh số câu cho đúng chính xác ${target} câu.`
+      html: `Hiện tại ma trận đang phân bổ <strong>${escapeHtml(total)} câu</strong>, nhưng phòng thi Hạng <strong>${escapeHtml(selectedRoom.value.code)}</strong> quy định <strong>${escapeHtml(target)} câu</strong>.<br>Vui lòng điều chỉnh số câu cho đúng chính xác ${escapeHtml(target)} câu.`
     });
     return;
   }

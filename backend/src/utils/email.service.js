@@ -14,6 +14,17 @@ const LOGO_PATHS = [
   'D:\\Download\\CT466_NLN\\frontend\\public\\logo.png'
 ];
 const logoPath = LOGO_PATHS.find(p => fs.existsSync(p));
+const HTML_ESCAPE_MAP = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+};
+
+function escapeHtml(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, (character) => HTML_ESCAPE_MAP[character]);
+}
 
 function getLogoAttachments() {
   if (logoPath) {
@@ -52,6 +63,7 @@ function createTransporter() {
  */
 async function sendOtpEmail(toEmail, otp, fullName = 'Học viên') {
   const transporter = createTransporter();
+  const safeFullName = escapeHtml(fullName);
 
   const mailOptions = {
     from: `"Tập Lái 24h" <${process.env.SMTP_USER}>`,
@@ -90,7 +102,7 @@ async function sendOtpEmail(toEmail, otp, fullName = 'Học viên') {
                 <!-- Body -->
                 <tr>
                   <td style="padding:36px 40px;">
-                    <p style="color:#374151; font-size:15px; margin:0 0 12px;">Xin chào, <strong>${fullName}</strong>!</p>
+                    <p style="color:#374151; font-size:15px; margin:0 0 12px;">Xin chào, <strong>${safeFullName}</strong>!</p>
                     <p style="color:#6b7280; font-size:14px; margin:0 0 28px; line-height:1.6;">
                       Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản của bạn tại <strong>Tập Lái 24h</strong>. 
                       Vui lòng sử dụng mã xác nhận bên dưới để tiếp tục:
@@ -140,6 +152,7 @@ async function sendOtpEmail(toEmail, otp, fullName = 'Học viên') {
  */
 async function sendRegisterOtpEmail(toEmail, otp, fullName = 'Học viên') {
   const transporter = createTransporter();
+  const safeFullName = escapeHtml(fullName);
 
   const mailOptions = {
     from: `"Tập Lái 24h" <${process.env.SMTP_USER}>`,
@@ -178,7 +191,7 @@ async function sendRegisterOtpEmail(toEmail, otp, fullName = 'Học viên') {
                 <!-- Body -->
                 <tr>
                   <td style="padding:36px 40px;">
-                    <p style="color:#374151; font-size:16px; margin:0 0 12px;">Chào mừng bạn, <strong>${fullName}</strong>!</p>
+                    <p style="color:#374151; font-size:16px; margin:0 0 12px;">Chào mừng bạn, <strong>${safeFullName}</strong>!</p>
                     <p style="color:#6b7280; font-size:14px; margin:0 0 24px; line-height:1.6;">
                       Cảm ơn bạn đã lựa chọn đăng ký tài khoản học viên tại <strong>Tập Lái 24h</strong>. 
                       Để hoàn tất quá trình đăng ký và bảo vệ tài khoản của bạn, vui lòng nhập mã xác nhận 6 chữ số dưới đây:

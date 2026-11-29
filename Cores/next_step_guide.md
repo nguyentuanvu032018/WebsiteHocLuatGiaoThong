@@ -62,8 +62,10 @@ DB_PASSWORD=your_mysql_password
 DB_NAME=traffic_exam_db
 
 # Cấu hình JWT
-JWT_SECRET=super_secret_jwt_key_traffic_exam_2026
-JWT_EXPIRES_IN=7d
+# Tạo secret riêng bằng lệnh Node.js bên dưới; không dùng chuỗi mẫu hoặc chia sẻ secret.
+# node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
+JWT_SECRET=<128-hex-character-secret-generated-locally>
+JWT_EXPIRES_IN=8h
 
 # Đường dẫn Client phục vụ CORS
 CLIENT_URL=http://localhost:5173

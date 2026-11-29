@@ -12,6 +12,9 @@ function getJwtSecret() {
   if (!secret || !secret.trim()) {
     throw new Error('Lỗi cấu hình bảo mật: Thiếu biến môi trường JWT_SECRET trong file .env.');
   }
+  if (secret.trim().length < 64) {
+    throw new Error('Lỗi cấu hình bảo mật: JWT_SECRET phải có ít nhất 64 ký tự ngẫu nhiên.');
+  }
   return secret;
 }
 
@@ -20,5 +23,5 @@ getJwtSecret();
 
 module.exports = {
   getJwtSecret,
-  JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '7d'
+  JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '8h'
 };

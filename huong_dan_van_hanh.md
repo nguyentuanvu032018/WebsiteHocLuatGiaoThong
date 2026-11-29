@@ -16,7 +16,8 @@ Chạy file `run.bat` ở thư mục gốc dự án (nhấp đúp file hoặc ch
 
 - Học viên: <http://localhost:5173>
 - Quản trị viên: <http://localhost:5174> (đăng nhập; không có mục đăng ký)
-- Ngrok chỉ chia sẻ cổng học viên. Cổng quản trị chỉ lắng nghe trên máy cục bộ và không được mở ra Internet.
+- Ngrok chỉ chia sẻ cổng học viên. Proxy ở cổng 5173 từ chối các API quản trị; cổng quản trị 5174 chỉ lắng nghe trên máy cục bộ.
+- Backend mặc định chỉ lắng nghe trên `127.0.0.1`. Việc đổi `HOST` sang địa chỉ khác chỉ dành cho triển khai có mạng riêng và firewall/reverse proxy phù hợp.
 
 Nếu Windows báo không tìm thấy `ngrok`, hãy cài đặt ngrok hoặc thêm ngrok vào `PATH`, sau đó chạy lại file. Muốn dừng dịch vụ, nhấn `Ctrl+C` tại từng cửa sổ backend, frontend và ngrok.
 
@@ -42,6 +43,7 @@ npm.cmd run dev -- --host 0.0.0.0 --port 5173 --strictPort
 
 ```powershell
 cd D:\Download\CT466_NLN\frontend
+$env:ADMIN_PORTAL_DEV_SERVER = '1'
 npm.cmd run dev -- --host 127.0.0.1 --port 5174 --strictPort
 ```
 
@@ -55,7 +57,7 @@ Mở hoặc gửi địa chỉ sau cho học viên:
 
 <https://sector-factsheet-uncombed.ngrok-free.dev>
 
-Vite proxy chuyển các request `/api` và `/uploads` đến backend cục bộ ở cổng 5000. Không cần mở backend bằng một tunnel ngrok riêng.
+Vite proxy chuyển API công khai và `/uploads` đến backend cục bộ ở cổng 5000; proxy API giữ chuỗi `X-Forwarded-For` để backend nhận diện IP client. Backend chỉ tin các proxy loopback của cấu hình này, không bật `trust proxy=true`. Giới hạn đăng nhập là 10 lần / 15 phút / IP; người dùng cùng NAT có thể dùng chung hạn mức. Giao diện phân biệt giới hạn IP với khóa do nhập sai mật khẩu theo tài khoản. Các map đăng nhập/OTP tối đa 10.000 mục và tự dọn mục hết hạn mỗi phút. Cổng học viên từ chối `/api/v1/admin`, `/api/v1/users`, các API quản trị câu hỏi và các thao tác ghi trên `/api/v1/questions`; cổng 5174 dùng biến `ADMIN_PORTAL_DEV_SERVER=1` để phục vụ trang quản trị cục bộ. Không mở cổng 5174 hoặc backend bằng tunnel ngrok.
 
 ## Khi chạy lại hoặc xử lý lỗi
 
@@ -68,3 +70,5 @@ Vite proxy chuyển các request `/api` và `/uploads` đến backend cục bộ
 ## Lưu ý bảo mật
 
 Ngrok tạo URL công khai: bất kỳ ai có link đều có thể truy cập cổng học viên khi tunnel đang chạy. Không chia sẻ file `.env`, authtoken, mật khẩu hoặc API key; không dùng cấu hình demo này để công khai dữ liệu nhạy cảm. Nếu các API key từng được ghi trong tài liệu đã sử dụng, hãy thu hồi và tạo key mới.
+
+`JWT_SECRET` phải là secret riêng tối thiểu 64 ký tự; hướng dẫn tạo secret nằm trong `Cores/next_step_guide.md`. Thay secret sẽ làm các JWT hiện có mất hiệu lực và người dùng cần đăng nhập lại. Với triển khai container hoặc reverse proxy ở máy khác, cấu hình `HOST`/firewall phù hợp thay vì đưa backend trực tiếp ra Internet.

@@ -66,6 +66,22 @@ class AuthController {
   };
 
   /**
+   * Thu hồi các JWT hiện có của tài khoản đang đăng nhập
+   * POST /api/v1/auth/logout
+   */
+  logout = async (req, res, next) => {
+    try {
+      const result = await authService.logout(req.user.id);
+      return successResponse(res, null, result.message);
+    } catch (error) {
+      if (error.statusCode) {
+        return errorResponse(res, error.message, error.statusCode, error.errors || null);
+      }
+      next(error);
+    }
+  };
+
+  /**
    * Lấy thông tin tài khoản đang đăng nhập
    * GET /api/v1/auth/me
    */

@@ -1,6 +1,7 @@
 <script setup>
 import { ref, reactive, onMounted, watch } from 'vue';
 import apiClient, { resolveAssetUrl } from '../../services/api';
+import { escapeHtml } from '../../utils/html';
 import Swal from 'sweetalert2';
 
 const signs = ref([]);
@@ -241,8 +242,8 @@ const handleSaveSign = async () => {
 
 const handleDeleteSign = (sign) => {
   Swal.fire({
-    title: `Xóa biển báo ${sign.signCode}?`,
-    html: `<div class="text-start"><p class="mb-2"><strong>Tên:</strong> ${sign.name}</p><p class="text-secondary small mb-0">Hành động này sẽ xóa dữ liệu biển báo khỏi hệ thống.</p></div>`,
+    title: `Xóa biển báo ${escapeHtml(sign.signCode)}?`,
+    html: `<div class="text-start"><p class="mb-2"><strong>Tên:</strong> ${escapeHtml(sign.name)}</p><p class="text-secondary small mb-0">Hành động này sẽ xóa dữ liệu biển báo khỏi hệ thống.</p></div>`,
     icon: 'warning',
     showCancelButton: true,
     confirmButtonColor: '#dc3545',

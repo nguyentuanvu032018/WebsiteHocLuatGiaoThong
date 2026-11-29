@@ -8,6 +8,8 @@ dotenv.config();
 
 const app = express();
 
+app.set('trust proxy', 'loopback');
+
 // 1. Cấu hình bảo mật HTTP Headers (cho phép Frontend tải ảnh tĩnh cross-origin)
 app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' }
