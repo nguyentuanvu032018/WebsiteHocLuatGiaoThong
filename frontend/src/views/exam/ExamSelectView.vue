@@ -70,7 +70,7 @@ const startExam = async (license) => {
 
     if (res.success && res.data?.examSession) {
       const sessionId = res.data.examSession.id;
-      
+
       const Toast = Swal.mixin({
         toast: true,
         position: 'top-end',
@@ -139,24 +139,24 @@ watch(groupCode, () => {
         </nav>
         <div class="d-flex align-items-center gap-2">
           <h2 class="fw-bolder text-dark mb-0">
-            <i class="bi bi-laptop text-primary me-2"></i>
             {{ selectedGroup ? `Thi thử hạng ${selectedGroup.label}` : 'Thi Thử Sát Hạch Lý Thuyết Trực Tuyến' }}
           </h2>
-          <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 fs-xxs">Chuẩn Ma Trận 2026</span>
         </div>
         <p class="text-secondary small mt-1 mb-0">
           <template v-if="selectedGroup">
             Chọn hạng {{ selectedGroup.label }} để tạo đề thi theo ma trận riêng, có bấm giờ và chấm câu điểm liệt.
           </template>
           <template v-else>
-            Hệ thống tự động bốc đề ngẫu nhiên theo đúng ma trận quy định của Bộ GTVT, bấm giờ đếm ngược và kiểm tra câu điểm liệt.
+            Hệ thống tự động bốc đề ngẫu nhiên theo đúng ma trận quy định của Bộ GTVT, bấm giờ đếm ngược và kiểm tra câu
+            điểm liệt.
           </template>
         </p>
       </div>
 
       <!-- Quick Action: Go to Exam History -->
       <div>
-        <router-link :to="{ path: '/exam/history', query: selectedGroup ? { group: groupCode } : {} }" class="btn btn-outline-primary px-3 py-2 fw-semibold">
+        <router-link :to="{ path: '/exam/history', query: selectedGroup ? { group: groupCode } : {} }"
+          class="btn btn-outline-primary px-3 py-2 fw-semibold">
           <i class="bi bi-clock-history me-1"></i> Xem lịch sử các lần thi
         </router-link>
       </div>
@@ -175,7 +175,8 @@ watch(groupCode, () => {
           <ul class="text-secondary small mb-0 ps-3 lh-base">
             <li>Đề thi được tạo ngẫu nhiên theo ma trận tỷ lệ câu hỏi từng chương giáo trình chuẩn.</li>
             <li>Đồng hồ đếm ngược tự động khóa bài khi hết thời gian quy định.</li>
-            <li><strong class="text-danger">LƯU Ý ĐẶC BIỆT:</strong> Nếu làm <strong>sai câu hỏi điểm liệt</strong>, thí sinh sẽ bị <strong>TRƯỢT TRỰC TIẾP</strong> bất kể tổng điểm đạt bao nhiêu.</li>
+            <li><strong class="text-danger">LƯU Ý ĐẶC BIỆT:</strong> Nếu làm <strong>sai câu hỏi điểm liệt</strong>, thí
+              sinh sẽ bị <strong>TRƯỢT TRỰC TIẾP</strong> bất kể tổng điểm đạt bao nhiêu.</li>
           </ul>
         </div>
       </div>
@@ -197,10 +198,12 @@ watch(groupCode, () => {
       </button>
     </div>
 
-    <div v-else-if="selectedGroup && visibleLicenseTypes.length === 0" class="card border border-light-subtle shadow-sm rounded-4 p-5 text-center bg-white">
+    <div v-else-if="selectedGroup && visibleLicenseTypes.length === 0"
+      class="card border border-light-subtle shadow-sm rounded-4 p-5 text-center bg-white">
       <i class="bi bi-info-circle display-3 text-primary mb-3"></i>
       <h4 class="fw-bolder text-dark mb-2">Chưa có hạng bằng khả dụng</h4>
-      <p class="text-secondary small mb-3">Nhóm hạng {{ selectedGroup.label }} hiện chưa có hạng bằng đang hoạt động.</p>
+      <p class="text-secondary small mb-3">Nhóm hạng {{ selectedGroup.label }} hiện chưa có hạng bằng đang hoạt động.
+      </p>
       <router-link :to="`/study?group=${groupCode}`" class="btn btn-outline-primary px-4">
         Quay lại ôn tập
       </router-link>
@@ -208,11 +211,7 @@ watch(groupCode, () => {
 
     <!-- License Types Cards Grid -->
     <div v-else class="row g-4">
-      <div
-        v-for="license in visibleLicenseTypes"
-        :key="license.id"
-        class="col-12 col-sm-6 col-lg-3"
-      >
+      <div v-for="license in visibleLicenseTypes" :key="license.id" class="col-12 col-sm-6 col-lg-3">
         <div class="card-custom h-100 p-4 d-flex flex-column justify-content-between">
           <div>
             <!-- Header: Code & Icon -->
@@ -252,13 +251,10 @@ watch(groupCode, () => {
 
           <!-- Action Button: Start Exam -->
           <div>
-            <button
-              type="button"
-              class="btn btn-primary w-100 py-2 fw-semibold shadow-sm"
-              :disabled="isGenerating"
-              @click="startExam(license)"
-            >
-              <span v-if="isGenerating && generatingCode === license.code" class="spinner-border spinner-border-sm me-2"></span>
+            <button type="button" class="btn btn-primary w-100 py-2 fw-semibold shadow-sm" :disabled="isGenerating"
+              @click="startExam(license)">
+              <span v-if="isGenerating && generatingCode === license.code"
+                class="spinner-border spinner-border-sm me-2"></span>
               <span v-if="isGenerating && generatingCode === license.code">Đang tạo đề thi...</span>
               <span v-else><i class="bi bi-play-circle me-1"></i> Bắt đầu thi thử</span>
             </button>

@@ -10,6 +10,7 @@ router.use(verifyToken, requireRole('admin'));
 
 // GET /api/v1/admin/dashboard/stats - Dữ liệu thống kê Dashboard
 router.get('/dashboard/stats', adminController.getDashboardStats);
+router.get('/dashboard/activity-export', adminController.exportDashboardActivity);
 
 // GET /api/v1/admin/signs/categories - danh mục biển báo
 router.get('/signs/categories', adminController.getSignCategories);

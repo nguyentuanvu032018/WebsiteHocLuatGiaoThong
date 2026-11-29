@@ -28,6 +28,15 @@ const trends = ref([]);
 const recentExams = ref([]);
 const topStudents = ref([]);
 const selectedTrendIndex = ref(null);
+const exportPeriod = ref('month');
+const exportYear = ref(new Date().getFullYear());
+const currentYear = new Date().getFullYear();
+const isExportingActivity = ref(false);
+const exportErrorMessage = ref('');
+
+const canExportActivity = computed(() =>
+  Number.isInteger(exportYear.value) && exportYear.value >= 2000 && exportYear.value <= currentYear
+);
 
 const fetchDashboardStats = async () => {
   isLoading.value = true;
@@ -63,6 +72,36 @@ const fetchDashboardStats = async () => {
     errorMessage.value = err.message || 'Không thể tải số liệu thống kê Dashboard';
   } finally {
     isLoading.value = false;
+  }
+};
+
+const exportActivityReport = async () => {
+  if (!canExportActivity.value || isExportingActivity.value) return;
+
+  isExportingActivity.value = true;
+  exportErrorMessage.value = '';
+
+  try {
+    const file = await apiClient.get('/admin/dashboard/activity-export', {
+      params: {
+        period: exportPeriod.value,
+        year: exportYear.value
+      },
+      responseType: 'blob'
+    });
+    const downloadUrl = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    const periodLabel = exportPeriod.value === 'month' ? 'thang' : 'quy';
+    link.href = downloadUrl;
+    link.download = `hoat-dong-he-thong-${periodLabel}-${exportYear.value}.xlsx`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+  } catch (err) {
+    exportErrorMessage.value = err.message || 'Không thể xuất báo cáo hoạt động.';
+  } finally {
+    isExportingActivity.value = false;
   }
 };
 
@@ -273,6 +312,53 @@ onMounted(() => {
             <div class="display-6 fw-bolder text-dark">{{ kpi.totalQuestions }}</div>
             <div class="text-danger small mt-1 fw-semibold"><i class="bi bi-exclamation-octagon-fill me-1"></i>{{ kpi.totalParalysisQuestions }} câu hỏi điểm liệt</div>
           </div>
+        </div>
+      </div>
+
+      <div class="card border border-light-subtle shadow-sm rounded-4 p-3 p-md-4 bg-white mb-4">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+          <div>
+            <h5 class="fw-bold text-dark mb-1">
+              <i class="bi bi-file-earmark-excel-fill text-success me-2"></i>Xuất báo cáo hoạt động hệ thống
+            </h5>
+            <p class="text-secondary small mb-0">
+              Xuất số học viên mới và kết quả các bài thi đã nộp theo tháng hoặc quý.
+            </p>
+          </div>
+          <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-end gap-2">
+            <div>
+              <label for="activity-report-period" class="form-label small fw-semibold text-secondary mb-1">Chu kỳ</label>
+              <select id="activity-report-period" v-model="exportPeriod" class="form-select">
+                <option value="month">Theo tháng</option>
+                <option value="quarter">Theo quý</option>
+              </select>
+            </div>
+            <div>
+              <label for="activity-report-year" class="form-label small fw-semibold text-secondary mb-1">Năm</label>
+              <input
+                id="activity-report-year"
+                v-model.number="exportYear"
+                type="number"
+                class="form-control"
+                min="2000"
+                :max="currentYear"
+                step="1"
+              >
+            </div>
+            <button
+              type="button"
+              class="btn btn-success px-3 py-2 fw-semibold"
+              :disabled="!canExportActivity || isExportingActivity"
+              @click="exportActivityReport"
+            >
+              <span v-if="isExportingActivity" class="spinner-border spinner-border-sm me-1" role="status"></span>
+              <i v-else class="bi bi-download me-1"></i>
+              {{ isExportingActivity ? 'Đang xuất...' : 'Xuất Excel' }}
+            </button>
+          </div>
+        </div>
+        <div v-if="exportErrorMessage" class="alert alert-danger py-2 px-3 mt-3 mb-0 small" role="alert">
+          {{ exportErrorMessage }}
         </div>
       </div>
 

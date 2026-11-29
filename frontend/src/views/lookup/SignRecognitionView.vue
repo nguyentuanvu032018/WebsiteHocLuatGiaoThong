@@ -238,7 +238,8 @@ onBeforeUnmount(() => {
       <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb small">
           <li class="breadcrumb-item"><router-link to="/" class="text-decoration-none">Trang chủ</router-link></li>
-          <li class="breadcrumb-item"><router-link to="/lookup/signs" class="text-decoration-none">Tra cứu luật</router-link></li>
+          <li class="breadcrumb-item"><router-link to="/lookup/signs" class="text-decoration-none">Tra cứu
+              luật</router-link></li>
           <li class="breadcrumb-item active" aria-current="page">Nhận diện biển báo AI</li>
         </ol>
       </nav>
@@ -249,17 +250,19 @@ onBeforeUnmount(() => {
           <div class="row align-items-center">
             <div class="col-lg-8">
               <span class="badge bg-white text-primary px-3 py-1 rounded-pill fw-bold mb-2 shadow-sm">
-                <i class="bi bi-cpu me-1"></i> AI Computer Vision • ResNet-50
+                AI Computer Vision • ResNet-50
               </span>
               <h2 class="fw-bolder mb-2">Nhận Diện Biển Báo Giao Thông Bằng AI</h2>
               <p class="text-white-50 mb-0">
-                Sử dụng mô hình mạng nơ-ron tích chập ResNet-50 sâu 50 tầng được huấn luyện trên tập dữ liệu biển báo đường bộ Việt Nam. 
-                Hệ thống tự động phân loại biển báo, tra cứu quy chuẩn, giải thích ý nghĩa và cung cấp hướng dẫn lái xe an toàn.
+                Sử dụng mô hình mạng nơ-ron tích chập ResNet-50 sâu 50 tầng được huấn luyện trên tập dữ liệu biển báo
+                đường bộ Việt Nam.
+                Hệ thống tự động phân loại biển báo, tra cứu quy chuẩn, giải thích ý nghĩa và cung cấp hướng dẫn lái xe
+                an toàn.
               </p>
             </div>
             <div class="col-lg-4 text-center text-lg-end mt-3 mt-lg-0">
               <router-link to="/lookup/signs" class="btn btn-outline-light rounded-pill px-3 py-2 btn-sm">
-                <i class="bi bi-signpost-2 me-1"></i> Xem danh mục 53 biển báo
+                Xem danh mục 53 biển báo
               </router-link>
             </div>
           </div>
@@ -268,7 +271,7 @@ onBeforeUnmount(() => {
 
       <!-- ── Main Grid ── -->
       <div class="row g-4">
-        
+
         <!-- Cột bên trái: Khung điều khiển & Tải ảnh / Camera -->
         <div class="col-lg-6">
           <div class="card border-0 shadow-sm rounded-4 h-100">
@@ -276,20 +279,14 @@ onBeforeUnmount(() => {
 
               <!-- Toggle Chọn Chế Độ -->
               <div class="d-flex p-1 bg-light rounded-3 mb-4 border">
-                <button 
-                  type="button" 
-                  class="btn flex-fill rounded-3 py-2 fw-semibold transition-all small"
+                <button type="button" class="btn flex-fill rounded-3 py-2 fw-semibold transition-all small"
                   :class="activeMode === 'upload' ? 'btn-white bg-white shadow-sm text-primary' : 'text-secondary'"
-                  @click="setMode('upload')"
-                >
+                  @click="setMode('upload')">
                   <i class="bi bi-image me-1"></i> Tải ảnh từ thiết bị
                 </button>
-                <button 
-                  type="button" 
-                  class="btn flex-fill rounded-3 py-2 fw-semibold transition-all small"
+                <button type="button" class="btn flex-fill rounded-3 py-2 fw-semibold transition-all small"
                   :class="activeMode === 'camera' ? 'btn-white bg-white shadow-sm text-primary' : 'text-secondary'"
-                  @click="setMode('camera')"
-                >
+                  @click="setMode('camera')">
                   <i class="bi bi-camera-fill me-1"></i> Quét trực tiếp qua Camera
                 </button>
               </div>
@@ -299,21 +296,14 @@ onBeforeUnmount(() => {
               ══════════════════════════════════════════ -->
               <div v-if="activeMode === 'upload'">
                 <!-- Khung Drag & Drop khi chưa chọn ảnh -->
-                <div 
-                  v-if="!previewUrl"
+                <div v-if="!previewUrl"
                   class="upload-dropzone p-5 text-center rounded-4 border-2 border-dashed position-relative cursor-pointer"
                   :class="{ 'dragging border-primary bg-primary-subtle': isDragging }"
-                  @dragover.prevent="isDragging = true"
-                  @dragleave.prevent="isDragging = false"
-                  @drop.prevent="onDrop"
-                >
-                  <input 
-                    type="file" 
-                    class="position-absolute top-0 start-0 w-100 h-100 opacity-0 cursor-pointer"
-                    accept="image/*"
-                    @change="onFileChange"
-                  />
-                  <div class="upload-icon-circle mx-auto mb-3 bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center">
+                  @dragover.prevent="isDragging = true" @dragleave.prevent="isDragging = false" @drop.prevent="onDrop">
+                  <input type="file" class="position-absolute top-0 start-0 w-100 h-100 opacity-0 cursor-pointer"
+                    accept="image/*" @change="onFileChange" />
+                  <div
+                    class="upload-icon-circle mx-auto mb-3 bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center">
                     <i class="bi bi-cloud-arrow-up-fill fs-2"></i>
                   </div>
                   <h5 class="fw-bold mb-1 text-dark">Kéo thả ảnh biển báo vào đây</h5>
@@ -325,34 +315,30 @@ onBeforeUnmount(() => {
 
                 <!-- Khung Xem Trước Ảnh Đã Chọn -->
                 <div v-else class="text-center">
-                  <div class="preview-box position-relative rounded-4 overflow-hidden mb-3 bg-dark d-flex align-items-center justify-content-center border" style="min-height: 280px; max-height: 380px;">
-                    <img :src="previewUrl" alt="Ảnh biển báo" class="img-fluid rounded-3" style="max-height: 360px; object-fit: contain;" />
-                    
+                  <div
+                    class="preview-box position-relative rounded-4 overflow-hidden mb-3 bg-dark d-flex align-items-center justify-content-center border"
+                    style="min-height: 280px; max-height: 380px;">
+                    <img :src="previewUrl" alt="Ảnh biển báo" class="img-fluid rounded-3"
+                      style="max-height: 360px; object-fit: contain;" />
+
                     <!-- Hiệu ứng Scanning Animation khi AI đang phân tích -->
                     <div v-if="isAnalyzing" class="scanner-overlay">
                       <div class="scanner-laser"></div>
                       <div class="scanner-grid"></div>
                       <div class="scanner-text text-white fw-bold">
-                        <span class="spinner-border spinner-border-sm me-2"></span>Đang trích xuất đặc trưng mạng ResNet-50...
+                        <span class="spinner-border spinner-border-sm me-2"></span>Đang trích xuất đặc trưng mạng
+                        ResNet-50...
                       </div>
                     </div>
                   </div>
 
                   <div class="d-flex gap-2 justify-content-center">
-                    <button 
-                      type="button" 
-                      class="btn btn-outline-secondary rounded-pill px-3 py-2 btn-sm"
-                      @click="clearUpload"
-                      :disabled="isAnalyzing"
-                    >
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-2 btn-sm"
+                      @click="clearUpload" :disabled="isAnalyzing">
                       <i class="bi bi-arrow-repeat me-1"></i> Chọn ảnh khác
                     </button>
-                    <button 
-                      type="button" 
-                      class="btn btn-primary rounded-pill px-4 py-2 shadow-sm"
-                      @click="analyzeUploadImage"
-                      :disabled="isAnalyzing"
-                    >
+                    <button type="button" class="btn btn-primary rounded-pill px-4 py-2 shadow-sm"
+                      @click="analyzeUploadImage" :disabled="isAnalyzing">
                       <span v-if="isAnalyzing" class="spinner-border spinner-border-sm me-1"></span>
                       <i v-else class="bi bi-stars me-1"></i>
                       {{ isAnalyzing ? 'Đang nhận diện...' : 'Nhận diện ngay' }}
@@ -380,15 +366,11 @@ onBeforeUnmount(() => {
                 </div>
 
                 <!-- Khung Video Camera -->
-                <div class="camera-viewport position-relative rounded-4 overflow-hidden mb-3 bg-black d-flex align-items-center justify-content-center border" style="min-height: 280px; max-height: 380px;">
-                  <video 
-                    ref="videoRef" 
-                    class="w-100 h-100 rounded-3" 
-                    autoplay 
-                    playsinline 
-                    muted
-                    style="object-fit: cover; max-height: 360px;"
-                  ></video>
+                <div
+                  class="camera-viewport position-relative rounded-4 overflow-hidden mb-3 bg-black d-flex align-items-center justify-content-center border"
+                  style="min-height: 280px; max-height: 380px;">
+                  <video ref="videoRef" class="w-100 h-100 rounded-3" autoplay playsinline muted
+                    style="object-fit: cover; max-height: 360px;"></video>
 
                   <!-- Khung ngắm nhắm mục tiêu (Target Reticle) -->
                   <div v-if="isCameraActive && !isAnalyzing" class="camera-reticle">
@@ -422,41 +404,24 @@ onBeforeUnmount(() => {
 
                 <!-- Các nút điều khiển Camera -->
                 <div class="d-flex flex-wrap gap-2 justify-content-center">
-                  <button 
-                    v-if="!isCameraActive" 
-                    type="button" 
-                    class="btn btn-success rounded-pill px-4 py-2 shadow-sm"
-                    @click="startCamera"
-                  >
+                  <button v-if="!isCameraActive" type="button" class="btn btn-success rounded-pill px-4 py-2 shadow-sm"
+                    @click="startCamera">
                     <i class="bi bi-camera-video me-1"></i> Bật Camera
                   </button>
 
                   <template v-else>
-                    <button 
-                      type="button" 
-                      class="btn btn-outline-secondary rounded-pill px-3 py-2 btn-sm"
-                      @click="switchCamera"
-                      :disabled="isAnalyzing"
-                      title="Chuyển Camera trước/sau"
-                    >
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-2 btn-sm"
+                      @click="switchCamera" :disabled="isAnalyzing" title="Chuyển Camera trước/sau">
                       <i class="bi bi-arrow-repeat me-1"></i> Đổi Camera
                     </button>
-                    <button 
-                      type="button" 
-                      class="btn btn-primary rounded-pill px-4 py-2 shadow-sm fw-bold"
-                      @click="captureAndAnalyze"
-                      :disabled="isAnalyzing"
-                    >
+                    <button type="button" class="btn btn-primary rounded-pill px-4 py-2 shadow-sm fw-bold"
+                      @click="captureAndAnalyze" :disabled="isAnalyzing">
                       <span v-if="isAnalyzing" class="spinner-border spinner-border-sm me-1"></span>
                       <i v-else class="bi bi-camera me-1"></i>
                       {{ isAnalyzing ? 'Đang phân tích...' : 'Chụp & Nhận diện' }}
                     </button>
-                    <button 
-                      type="button" 
-                      class="btn btn-outline-danger rounded-pill px-3 py-2 btn-sm"
-                      @click="stopCamera"
-                      :disabled="isAnalyzing"
-                    >
+                    <button type="button" class="btn btn-outline-danger rounded-pill px-3 py-2 btn-sm"
+                      @click="stopCamera" :disabled="isAnalyzing">
                       <i class="bi bi-stop-circle me-1"></i> Tắt
                     </button>
                   </template>
@@ -480,21 +445,24 @@ onBeforeUnmount(() => {
               <h5 class="fw-bolder mb-0 text-dark d-flex align-items-center gap-2">
                 <i class="bi bi-check2-circle text-primary"></i> Kết Quả Nhận Diện AI
               </h5>
-              <span v-if="recognitionResult" class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill">
+              <span v-if="recognitionResult"
+                class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill">
                 Đã xử lý xong
               </span>
             </div>
 
             <div class="card-body p-4">
-              
+
               <!-- Khi chưa có kết quả nhận diện -->
               <div v-if="!recognitionResult && !isAnalyzing" class="text-center py-5 text-secondary">
-                <div class="empty-icon-circle mx-auto mb-3 bg-light text-muted rounded-circle d-flex align-items-center justify-content-center">
+                <div
+                  class="empty-icon-circle mx-auto mb-3 bg-light text-muted rounded-circle d-flex align-items-center justify-content-center">
                   <i class="bi bi-search fs-1"></i>
                 </div>
                 <h6 class="fw-bold text-dark mb-1">Chưa có kết quả nhận diện</h6>
                 <p class="small text-muted mb-0" style="max-width: 340px; margin: 0 auto;">
-                  Vui lòng tải lên ảnh biển báo hoặc sử dụng camera quét trực tiếp để xem kết quả phân tích thời gian thực.
+                  Vui lòng tải lên ảnh biển báo hoặc sử dụng camera quét trực tiếp để xem kết quả phân tích thời gian
+                  thực.
                 </p>
               </div>
 
@@ -502,7 +470,9 @@ onBeforeUnmount(() => {
               <div v-else-if="isAnalyzing" class="text-center py-5">
                 <div class="spinner-grow text-primary mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
                 <h6 class="fw-bold text-dark mb-1">Mạng nơ-ron ResNet-50 đang phân tích...</h6>
-                <p class="small text-muted mb-0">Trích xuất đặc trưng hình học, viền màu sắc và đối chiếu với 51 lớp biển báo chuẩn.</p>
+                <p class="small text-muted mb-0">Trích xuất đặc trưng hình học, viền màu sắc và đối chiếu với 51 lớp
+                  biển báo
+                  chuẩn.</p>
               </div>
 
               <!-- Khi đã có kết quả nhận diện -->
@@ -521,10 +491,8 @@ onBeforeUnmount(() => {
                     </div>
                     <div class="text-end">
                       <small class="text-secondary d-block fs-xs">Độ tin cậy</small>
-                      <span 
-                        class="badge fs-6 px-3 py-2 rounded-pill fw-bolder shadow-sm"
-                        :class="recognitionResult.confidence >= 80 ? 'bg-success text-white' : (recognitionResult.confidence >= 50 ? 'bg-warning text-dark' : 'bg-secondary text-white')"
-                      >
+                      <span class="badge fs-6 px-3 py-2 rounded-pill fw-bolder shadow-sm"
+                        :class="recognitionResult.confidence >= 80 ? 'bg-success text-white' : (recognitionResult.confidence >= 50 ? 'bg-warning text-dark' : 'bg-secondary text-white')">
                         <i class="bi bi-shield-check me-1"></i>{{ recognitionResult.confidence }}%
                       </span>
                     </div>
@@ -532,15 +500,14 @@ onBeforeUnmount(() => {
                 </div>
 
                 <!-- So khớp với Biển báo chuẩn Bộ GTVT trong hệ thống -->
-                <div v-if="recognitionResult.matchedSign" class="card border border-light-subtle rounded-3 p-3 mb-3 bg-white">
+                <div v-if="recognitionResult.matchedSign"
+                  class="card border border-light-subtle rounded-3 p-3 mb-3 bg-white">
                   <div class="d-flex align-items-center gap-3">
-                    <div class="matched-sign-img-box rounded-3 border p-1 bg-light flex-shrink-0" style="width: 72px; height: 72px;">
-                      <img 
-                        :src="resolveAssetUrl(recognitionResult.matchedSign.image_url)" 
-                        :alt="recognitionResult.matchedSign.name"
-                        class="w-100 h-100 object-fit-contain"
-                        @error="$event.target.src = '/logo.png'"
-                      />
+                    <div class="matched-sign-img-box rounded-3 border p-1 bg-light flex-shrink-0"
+                      style="width: 72px; height: 72px;">
+                      <img :src="resolveAssetUrl(recognitionResult.matchedSign.image_url)"
+                        :alt="recognitionResult.matchedSign.name" class="w-100 h-100 object-fit-contain"
+                        @error="$event.target.src = '/logo.png'" />
                     </div>
                     <div class="flex-grow-1">
                       <div class="d-flex align-items-center gap-2 mb-1">
@@ -552,7 +519,8 @@ onBeforeUnmount(() => {
                         </span>
                       </div>
                       <h6 class="fw-bold mb-1 text-dark">{{ recognitionResult.matchedSign.name }}</h6>
-                      <small class="text-muted d-block text-truncate-2">{{ recognitionResult.matchedSign.description }}</small>
+                      <small class="text-muted d-block text-truncate-2">{{ recognitionResult.matchedSign.description
+                      }}</small>
                     </div>
                   </div>
                 </div>
@@ -578,16 +546,14 @@ onBeforeUnmount(() => {
                 </div>
 
                 <!-- Top 3 dự đoán liên quan -->
-                <div v-if="recognitionResult.topPredictions && recognitionResult.topPredictions.length > 1" class="mb-3">
+                <div v-if="recognitionResult.topPredictions && recognitionResult.topPredictions.length > 1"
+                  class="mb-3">
                   <label class="form-label small fw-bold text-secondary mb-2">
                     <i class="bi bi-bar-chart me-1"></i> Các phán đoán khác có xác suất cao:
                   </label>
                   <div class="d-flex flex-column gap-2">
-                    <div 
-                      v-for="(pred, idx) in recognitionResult.topPredictions.slice(1)" 
-                      :key="idx" 
-                      class="d-flex align-items-center justify-content-between p-2 bg-light rounded-2 small"
-                    >
+                    <div v-for="(pred, idx) in recognitionResult.topPredictions.slice(1)" :key="idx"
+                      class="d-flex align-items-center justify-content-between p-2 bg-light rounded-2 small">
                       <span class="text-truncate me-2 text-secondary">{{ idx + 2 }}. {{ pred.className }}</span>
                       <span class="badge bg-light text-secondary border px-2 py-1">{{ pred.confidence }}%</span>
                     </div>
@@ -723,7 +689,7 @@ onBeforeUnmount(() => {
 .scanner-grid {
   position: absolute;
   inset: 0;
-  background-image: 
+  background-image:
     linear-gradient(rgba(56, 189, 248, 0.1) 1px, transparent 1px),
     linear-gradient(90deg, rgba(56, 189, 248, 0.1) 1px, transparent 1px);
   background-size: 24px 24px;
@@ -742,6 +708,7 @@ onBeforeUnmount(() => {
   0% {
     top: 10%;
   }
+
   100% {
     top: 90%;
   }
@@ -766,4 +733,3 @@ onBeforeUnmount(() => {
   overflow: hidden;
 }
 </style>
-

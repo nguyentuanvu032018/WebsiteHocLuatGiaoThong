@@ -190,9 +190,8 @@ watch(() => route.query.category, (newVal) => {
         </nav>
         <div class="d-flex align-items-center gap-2">
           <h2 class="fw-bolder text-dark mb-0">
-            <i class="bi bi-signpost-2-fill text-primary me-2"></i>Hệ Thống Biển Báo Đường Bộ
+            Hệ Thống Biển Báo Đường Bộ
           </h2>
-          <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 fs-xxs">QCVN 41:2019/BGTVT</span>
         </div>
         <p class="text-secondary small mt-1 mb-0">
           Tra cứu đầy đủ 5 nhóm biển báo đường bộ Việt Nam với quy cách hình dạng, màu sắc và ý nghĩa hiệu lệnh.
@@ -216,40 +215,28 @@ watch(() => route.query.category, (newVal) => {
         <span class="fw-bold text-dark small">
           <i class="bi bi-funnel-fill text-primary me-1"></i> Phân loại theo 5 nhóm biển báo:
         </span>
-        <button 
-          v-if="selectedCategoryId !== null" 
-          @click="selectCategory(null)" 
-          class="btn btn-sm btn-link text-decoration-none p-0 text-primary small fw-semibold"
-        >
+        <button v-if="selectedCategoryId !== null" @click="selectCategory(null)"
+          class="btn btn-sm btn-link text-decoration-none p-0 text-primary small fw-semibold">
           <i class="bi bi-arrow-repeat me-1"></i> Xem tất cả
         </button>
       </div>
 
       <div class="d-flex flex-wrap gap-2">
         <!-- Tất cả -->
-        <button
-          type="button"
-          class="btn btn-sm px-3 py-2 study-chapter-pill"
+        <button type="button" class="btn btn-sm px-3 py-2 study-chapter-pill"
           :class="selectedCategoryId === null ? 'active' : 'btn-light border text-secondary'"
-          @click="selectCategory(null)"
-        >
+          @click="selectCategory(null)">
           Tất cả biển báo (53)
         </button>
 
         <!-- 5 nhóm biển -->
-        <button
-          v-for="cat in categories"
-          :key="cat.id"
-          type="button"
+        <button v-for="cat in categories" :key="cat.id" type="button"
           class="btn btn-sm px-3 py-2 study-chapter-pill d-flex align-items-center gap-2"
           :class="selectedCategoryId === cat.id ? 'active' : 'btn-light border text-dark'"
-          @click="selectCategory(cat.id)"
-        >
+          @click="selectCategory(cat.id)">
           <span>{{ cat.name }}</span>
-          <span 
-            class="badge rounded-pill"
-            :class="selectedCategoryId === cat.id ? 'bg-white text-primary' : 'bg-primary-subtle text-primary'"
-          >
+          <span class="badge rounded-pill"
+            :class="selectedCategoryId === cat.id ? 'bg-white text-primary' : 'bg-primary-subtle text-primary'">
             {{ cat.sign_count }}
           </span>
         </button>
@@ -265,19 +252,11 @@ watch(() => route.query.category, (newVal) => {
             <span class="input-group-text bg-light text-secondary border-end-0">
               <i class="bi bi-search"></i>
             </span>
-            <input
-              v-model="searchKeyword"
-              @input="handleSearchInput"
-              type="text"
+            <input v-model="searchKeyword" @input="handleSearchInput" type="text"
               class="form-control border-start-0 ps-0"
-              placeholder="Nhập mã biển (P.101, W.201...) hoặc tên biển báo để tra cứu..."
-            />
-            <button 
-              v-if="searchKeyword" 
-              @click="searchKeyword = ''; loadSigns();" 
-              class="btn btn-outline-secondary border-start-0" 
-              type="button"
-            >
+              placeholder="Nhập mã biển (P.101, W.201...) hoặc tên biển báo để tra cứu..." />
+            <button v-if="searchKeyword" @click="searchKeyword = ''; loadSigns();"
+              class="btn btn-outline-secondary border-start-0" type="button">
               <i class="bi bi-x-lg"></i>
             </button>
           </div>
@@ -288,11 +267,7 @@ watch(() => route.query.category, (newVal) => {
           <span class="small text-secondary">
             Tìm thấy <strong class="text-dark">{{ totalSigns }}</strong> biển báo
           </span>
-          <select 
-            v-model="limit" 
-            @change="currentPage = 1; loadSigns();" 
-            class="form-select form-select-sm w-auto"
-          >
+          <select v-model="limit" @change="currentPage = 1; loadSigns();" class="form-select form-select-sm w-auto">
             <option :value="12">12 biển / trang</option>
             <option :value="24">24 biển / trang</option>
             <option :value="48">48 biển / trang</option>
@@ -331,11 +306,7 @@ watch(() => route.query.category, (newVal) => {
 
     <!-- Signs Grid -->
     <div v-else class="row g-4 mb-4">
-      <div 
-        v-for="sign in signs" 
-        :key="sign.id" 
-        class="col-12 col-sm-6 col-md-4 col-lg-3"
-      >
+      <div v-for="sign in signs" :key="sign.id" class="col-12 col-sm-6 col-md-4 col-lg-3">
         <div class="sign-card h-100 p-3 cursor-pointer" @click="openSignDetail(sign)">
           <!-- Top Badges: Sign Code & Category -->
           <div class="d-flex align-items-center justify-content-between mb-2">
@@ -349,14 +320,8 @@ watch(() => route.query.category, (newVal) => {
 
           <!-- Image Container -->
           <div class="sign-img-box rounded-3 mb-3 border">
-            <img 
-              v-if="sign.imageUrl && !failedImages.has(sign.id)" 
-              :src="resolveAssetUrl(sign.imageUrl)" 
-              :alt="sign.name" 
-              class="sign-img"
-              loading="lazy"
-              @error="handleImageError(sign.id)"
-            />
+            <img v-if="sign.imageUrl && !failedImages.has(sign.id)" :src="resolveAssetUrl(sign.imageUrl)"
+              :alt="sign.name" class="sign-img" loading="lazy" @error="handleImageError(sign.id)" />
             <div v-else class="text-center">
               <i class="bi fs-1" :class="getFallbackIcon(sign.categoryCode)"></i>
             </div>
@@ -384,9 +349,11 @@ watch(() => route.query.category, (newVal) => {
     </div>
 
     <!-- Pagination -->
-    <div v-if="totalPages > 1" class="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3 pt-3 border-top">
+    <div v-if="totalPages > 1"
+      class="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3 pt-3 border-top">
       <div class="small text-secondary">
-        Trang <span class="fw-bold text-dark">{{ currentPage }}</span> / <span class="fw-bold text-dark">{{ totalPages }}</span> 
+        Trang <span class="fw-bold text-dark">{{ currentPage }}</span> / <span class="fw-bold text-dark">{{ totalPages
+          }}</span>
         (Tổng số {{ totalSigns }} biển báo)
       </div>
 
@@ -397,18 +364,10 @@ watch(() => route.query.category, (newVal) => {
               <i class="bi bi-chevron-left me-1"></i> Trước
             </button>
           </li>
-          
-          <li 
-            v-for="p in totalPages" 
-            :key="p" 
-            class="page-item"
-            :class="{ active: p === currentPage }"
-          >
-            <button 
-              v-if="p === 1 || p === totalPages || (p >= currentPage - 2 && p <= currentPage + 2)" 
-              class="page-link" 
-              @click="changePage(p)"
-            >
+
+          <li v-for="p in totalPages" :key="p" class="page-item" :class="{ active: p === currentPage }">
+            <button v-if="p === 1 || p === totalPages || (p >= currentPage - 2 && p <= currentPage + 2)"
+              class="page-link" @click="changePage(p)">
               {{ p }}
             </button>
             <span v-else-if="p === currentPage - 3 || p === currentPage + 3" class="page-link disabled">
@@ -426,23 +385,19 @@ watch(() => route.query.category, (newVal) => {
     </div>
 
     <!-- Modal Chi Tiết Biển Báo -->
-    <div 
-      v-if="selectedSign" 
-      class="modal fade show d-block modal-backdrop-blur" 
-      tabindex="-1" 
-      role="dialog"
-      aria-modal="true"
-      @click.self="closeSignDetail"
-    >
+    <div v-if="selectedSign" class="modal fade show d-block modal-backdrop-blur" tabindex="-1" role="dialog"
+      aria-modal="true" @click.self="closeSignDetail">
       <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content rounded-4 border-0 shadow-lg p-3 p-md-4">
           <!-- Modal Header -->
           <div class="modal-header border-0 pb-0">
             <div class="d-flex align-items-center gap-2">
-              <span class="badge fw-bold px-3 py-2 rounded-pill fs-6" :class="getSignCodeBadgeClass(selectedSign.categoryCode)">
+              <span class="badge fw-bold px-3 py-2 rounded-pill fs-6"
+                :class="getSignCodeBadgeClass(selectedSign.categoryCode)">
                 {{ selectedSign.signCode }}
               </span>
-              <span class="badge rounded-pill px-3 py-2 fs-xs" :class="getCategoryBadgeClass(selectedSign.categoryCode)">
+              <span class="badge rounded-pill px-3 py-2 fs-xs"
+                :class="getCategoryBadgeClass(selectedSign.categoryCode)">
                 {{ selectedSign.categoryName }}
               </span>
             </div>
@@ -455,13 +410,9 @@ watch(() => route.query.category, (newVal) => {
               <!-- Sign Image -->
               <div class="col-12 col-md-5 text-center">
                 <div class="bg-light p-4 rounded-4 border d-inline-block">
-                  <img 
-                    v-if="selectedSign.imageUrl && !failedImages.has(selectedSign.id)" 
-                    :src="resolveAssetUrl(selectedSign.imageUrl)" 
-                    :alt="selectedSign.name" 
-                    class="sign-modal-img" 
-                    @error="handleImageError(selectedSign.id)"
-                  />
+                  <img v-if="selectedSign.imageUrl && !failedImages.has(selectedSign.id)"
+                    :src="resolveAssetUrl(selectedSign.imageUrl)" :alt="selectedSign.name" class="sign-modal-img"
+                    @error="handleImageError(selectedSign.id)" />
                   <div v-else class="py-4">
                     <i class="bi display-1" :class="getFallbackIcon(selectedSign.categoryCode)"></i>
                   </div>
@@ -474,7 +425,8 @@ watch(() => route.query.category, (newVal) => {
                   {{ selectedSign.name }}
                 </h4>
                 <div class="text-muted small mb-3">
-                  Số hiệu chuẩn: <strong class="text-primary">{{ selectedSign.signCode }}</strong> &bull; QCVN 41:2019/BGTVT
+                  Số hiệu chuẩn: <strong class="text-primary">{{ selectedSign.signCode }}</strong> &bull; QCVN
+                  41:2019/BGTVT
                 </div>
 
                 <div class="card bg-light border-0 rounded-3 p-3 mb-3">
@@ -488,7 +440,8 @@ watch(() => route.query.category, (newVal) => {
 
                 <div class="alert alert-info py-2 px-3 small rounded-3 mb-0">
                   <i class="bi bi-shield-check text-info-emphasis me-1"></i>
-                  Tuân thủ nghiêm túc hiệu lệnh của biển báo để đảm bảo an toàn giao thông và tránh bị xử phạt theo Nghị định 100/123.
+                  Tuân thủ nghiêm túc hiệu lệnh của biển báo để đảm bảo an toàn giao thông và tránh bị xử phạt theo Nghị
+                  định 100/123.
                 </div>
               </div>
             </div>

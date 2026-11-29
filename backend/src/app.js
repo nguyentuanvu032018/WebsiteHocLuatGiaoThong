@@ -84,7 +84,7 @@ app.use((req, res, next) => {
 
 // 7. Global Error Handler
 app.use((err, req, res, next) => {
-  console.error('🔥 [Server Error]:', err);
+  console.error('[Server Error]:', err);
   res.status(err.status || err.statusCode || 500).json({
     success: false,
     message: err.message || 'Lỗi máy chủ nội bộ (Internal Server Error)',

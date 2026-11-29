@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import apiClient, { resolveAssetUrl } from '../../services/api';
 import Swal from 'sweetalert2';
 
@@ -41,10 +41,14 @@ const loadParalysisQuestions = async () => {
 const filteredQuestions = computed(() => {
   if (!searchKeyword.value.trim()) return paralysisQuestions.value;
   const kw = searchKeyword.value.toLowerCase().trim();
-  return paralysisQuestions.value.filter(q => 
+  return paralysisQuestions.value.filter(q =>
     q.content.toLowerCase().includes(kw) ||
     (q.explanation && q.explanation.toLowerCase().includes(kw))
   );
+});
+
+watch(filteredQuestions, () => {
+  currentIndex.value = 0;
 });
 
 // Câu hỏi hiện tại khi ở chế độ Stepper
@@ -178,9 +182,8 @@ onMounted(() => {
         </nav>
         <div class="d-flex align-items-center gap-2">
           <h2 class="fw-bolder text-danger mb-0">
-            <i class="bi bi-exclamation-octagon-fill me-2"></i>Bộ 60 Câu Hỏi Điểm Liệt
+            Bộ 60 Câu Hỏi Điểm Liệt
           </h2>
-          <span class="badge bg-danger rounded-pill px-3 py-1 fs-xxs">Đặc biệt quan trọng</span>
         </div>
         <p class="text-secondary small mt-1 mb-0">
           Tuyệt đối không được sai bất kỳ câu nào trong bộ đề này để không bị truất quyền công nhận kết quả thi.
@@ -207,7 +210,8 @@ onMounted(() => {
           </h5>
           <p class="text-dark small mb-2 lh-base">
             Mỗi đề thi thật của các hạng bằng (A, A1, B, B1, C, C1) luôn chứa câu hỏi điểm liệt.
-            Thí sinh trả lời <strong>sai 1 câu điểm liệt thì bị TRƯỢT NGAY LẬP TỨC</strong>, kể cả khi tất cả các câu hỏi khác đều đạt điểm tối đa.
+            Thí sinh trả lời <strong>sai 1 câu điểm liệt thì bị TRƯỢT NGAY LẬP TỨC</strong>, kể cả khi tất cả các câu
+            hỏi khác đều đạt điểm tối đa.
           </p>
           <div class="d-flex flex-wrap align-items-center gap-3 fs-xs text-danger-emphasis fw-bold">
             <div><i class="bi bi-check2-all me-1"></i> Mục tiêu: Đúng 100% các câu điểm liệt</div>
@@ -234,10 +238,7 @@ onMounted(() => {
           <div class="text-secondary fs-xs fw-semibold mb-1">TIẾN ĐỘ LUYỆN TẬP</div>
           <div class="fs-4 fw-bolder text-primary">{{ stats.answered }} / {{ stats.total }}</div>
           <div class="progress mt-2" role="progressbar">
-            <div 
-              class="progress-bar bg-primary" 
-              :style="{ width: stats.progressPercent + '%' }"
-            ></div>
+            <div class="progress-bar bg-primary" :style="{ width: stats.progressPercent + '%' }"></div>
           </div>
         </div>
       </div>
@@ -276,18 +277,10 @@ onMounted(() => {
             <span class="input-group-text bg-light text-secondary border-end-0">
               <i class="bi bi-search"></i>
             </span>
-            <input
-              v-model="searchKeyword"
-              type="text"
-              class="form-control border-start-0 ps-0"
-              placeholder="Tìm kiếm nội dung câu điểm liệt..."
-            />
-            <button 
-              v-if="searchKeyword" 
-              @click="searchKeyword = ''" 
-              class="btn btn-outline-secondary border-start-0" 
-              type="button"
-            >
+            <input v-model="searchKeyword" type="text" class="form-control border-start-0 ps-0"
+              placeholder="Tìm kiếm nội dung câu điểm liệt..." />
+            <button v-if="searchKeyword" @click="searchKeyword = ''" class="btn btn-outline-secondary border-start-0"
+              type="button">
               <i class="bi bi-x-lg"></i>
             </button>
           </div>
@@ -296,30 +289,19 @@ onMounted(() => {
         <!-- Mode Toggle & Reset -->
         <div class="col-12 col-md-6 col-lg-6 text-md-end d-flex align-items-center justify-content-md-end gap-2">
           <!-- Reset button -->
-          <button 
-            v-if="stats.answered > 0" 
-            @click="resetAllQuestions" 
-            class="btn btn-outline-danger btn-sm py-2 px-3 fw-semibold"
-          >
+          <button v-if="stats.answered > 0" @click="resetAllQuestions"
+            class="btn btn-outline-danger btn-sm py-2 px-3 fw-semibold">
             <i class="bi bi-arrow-counterclockwise me-1"></i> Làm lại từ đầu
           </button>
 
           <!-- Toggle View Mode: Stepper vs List -->
           <div class="btn-group" role="group">
-            <button
-              type="button"
-              class="btn btn-sm py-2 px-3"
-              :class="viewMode === 'stepper' ? 'btn-danger' : 'btn-outline-danger'"
-              @click="viewMode = 'stepper'"
-            >
+            <button type="button" class="btn btn-sm py-2 px-3"
+              :class="viewMode === 'stepper' ? 'btn-danger' : 'btn-outline-danger'" @click="viewMode = 'stepper'">
               <i class="bi bi-card-text me-1"></i> Từng câu một
             </button>
-            <button
-              type="button"
-              class="btn btn-sm py-2 px-3"
-              :class="viewMode === 'list' ? 'btn-danger' : 'btn-outline-danger'"
-              @click="viewMode = 'list'"
-            >
+            <button type="button" class="btn btn-sm py-2 px-3"
+              :class="viewMode === 'list' ? 'btn-danger' : 'btn-outline-danger'" @click="viewMode = 'list'">
               <i class="bi bi-list-task me-1"></i> Danh sách tất cả
             </button>
           </div>
@@ -387,18 +369,11 @@ onMounted(() => {
 
           <!-- Question Buttons Grid -->
           <div class="question-palette-grid">
-            <button
-              v-for="(q, idx) in filteredQuestions"
-              :key="q.id"
-              type="button"
-              class="question-palette-btn"
-              :class="{
-                'active': idx === currentIndex,
-                'palette-correct': getQuestionStatus(q.id) === 'correct',
-                'palette-wrong': getQuestionStatus(q.id) === 'wrong'
-              }"
-              @click="jumpToQuestion(idx)"
-            >
+            <button v-for="(q, idx) in filteredQuestions" :key="q.id" type="button" class="question-palette-btn" :class="{
+              'active': idx === currentIndex,
+              'palette-correct': getQuestionStatus(q.id) === 'correct',
+              'palette-wrong': getQuestionStatus(q.id) === 'wrong'
+            }" @click="jumpToQuestion(idx)">
               {{ idx + 1 }}
             </button>
           </div>
@@ -415,7 +390,8 @@ onMounted(() => {
                 Câu {{ currentIndex + 1 }} / {{ filteredQuestions.length }}
               </span>
               <span class="badge bg-light text-secondary border px-3 py-2 rounded-pill">
-                {{ currentQuestion.chapterTitle ? currentQuestion.chapterTitle.split(':')[0] : 'Chương ' + currentQuestion.chapterId }}
+                {{ currentQuestion.chapterTitle ? currentQuestion.chapterTitle.split(':')[0] : 'Chương ' +
+                  currentQuestion.chapterId }}
               </span>
             </div>
             <span class="badge bg-danger-gradient px-3 py-2 rounded-pill shadow-sm">
@@ -430,26 +406,18 @@ onMounted(() => {
 
           <!-- Question Image (If any) -->
           <div v-if="currentQuestion.imageUrl" class="text-center my-3 bg-light p-2 rounded-3 border">
-            <img 
-              :src="resolveAssetUrl(currentQuestion.imageUrl)" 
-              :alt="'Hình minh họa câu hỏi ' + currentQuestion.id" 
-              class="question-img-container" 
-            />
+            <img :src="resolveAssetUrl(currentQuestion.imageUrl)" :alt="'Hình minh họa câu hỏi ' + currentQuestion.id"
+              class="question-img-container" />
           </div>
 
           <!-- Answer Options -->
           <div class="d-flex flex-column gap-3 mb-4">
-            <div
-              v-for="ans in currentQuestion.answers"
-              :key="ans.id"
-              class="study-option-item d-flex align-items-center justify-content-between p-3"
-              :class="{
+            <div v-for="ans in currentQuestion.answers" :key="ans.id"
+              class="study-option-item d-flex align-items-center justify-content-between p-3" :class="{
                 'correct': userAnswers[currentQuestion.id] !== undefined && ans.isCorrect,
                 'wrong': userAnswers[currentQuestion.id] === ans.id && !ans.isCorrect,
                 'locked': userAnswers[currentQuestion.id] !== undefined
-              }"
-              @click="handleSelectAnswer(currentQuestion, ans)"
-            >
+              }" @click="handleSelectAnswer(currentQuestion, ans)">
               <div class="d-flex align-items-center gap-3">
                 <div class="study-option-badge">
                   {{ ans.orderNumber }}
@@ -461,43 +429,37 @@ onMounted(() => {
 
               <!-- Check/Cross Icon -->
               <div>
-                <i 
-                  v-if="userAnswers[currentQuestion.id] !== undefined && ans.isCorrect" 
-                  class="bi bi-check-circle-fill text-success fs-4"
-                ></i>
-                <i 
-                  v-else-if="userAnswers[currentQuestion.id] === ans.id && !ans.isCorrect" 
-                  class="bi bi-x-circle-fill text-danger fs-4"
-                ></i>
+                <i v-if="userAnswers[currentQuestion.id] !== undefined && ans.isCorrect"
+                  class="bi bi-check-circle-fill text-success fs-4"></i>
+                <i v-else-if="userAnswers[currentQuestion.id] === ans.id && !ans.isCorrect"
+                  class="bi bi-x-circle-fill text-danger fs-4"></i>
               </div>
             </div>
           </div>
 
           <!-- Feedback Status Banner -->
-          <div 
-            v-if="userAnswers[currentQuestion.id] !== undefined"
+          <div v-if="userAnswers[currentQuestion.id] !== undefined"
             class="alert py-3 px-4 mb-4 d-flex align-items-center gap-3 rounded-4 shadow-sm"
-            :class="currentQuestion.answers.find(a => a.id === userAnswers[currentQuestion.id])?.isCorrect ? 'alert-success border-success' : 'alert-danger border-danger'"
-          >
-            <i 
-              class="bi fs-3"
-              :class="currentQuestion.answers.find(a => a.id === userAnswers[currentQuestion.id])?.isCorrect ? 'bi-check-circle-fill text-success' : 'bi-slash-circle-fill text-danger'"
-            ></i>
+            :class="currentQuestion.answers.find(a => a.id === userAnswers[currentQuestion.id])?.isCorrect ? 'alert-success border-success' : 'alert-danger border-danger'">
+            <i class="bi fs-3"
+              :class="currentQuestion.answers.find(a => a.id === userAnswers[currentQuestion.id])?.isCorrect ? 'bi-check-circle-fill text-success' : 'bi-slash-circle-fill text-danger'"></i>
             <div>
               <div class="fw-bold fs-6">
-                {{ currentQuestion.answers.find(a => a.id === userAnswers[currentQuestion.id])?.isCorrect ? 'Chính xác! Bạn đã ghi nhớ đúng tình huống này.' : 'CẢNH BÁO: BẠN ĐÃ CHỌN SAI CÂU ĐIỂM LIỆT!' }}
+                {{currentQuestion.answers.find(a => a.id === userAnswers[currentQuestion.id])?.isCorrect
+                  ? 'Chính xác! Bạn đã ghi nhớ đúng tình huống này.'
+                  : 'CẢNH BÁO: BẠN ĐÃ CHỌN SAI CÂU ĐIỂM LIỆT!'}}
               </div>
               <small class="text-secondary">
-                {{ currentQuestion.answers.find(a => a.id === userAnswers[currentQuestion.id])?.isCorrect ? 'Hãy tiếp tục giữ vững phong độ cho các câu tiếp theo.' : 'Trong bài thi sát hạch thực tế, sai câu này đồng nghĩa với việc TRƯỢT TRỰC TIẾP.' }}
+                {{currentQuestion.answers.find(a => a.id === userAnswers[currentQuestion.id])?.isCorrect
+                  ? 'Hãy tiếp tục giữ vững phong độ cho các câu tiếp theo.'
+                  : 'Trong bài thi sát hạch thực tế, sai câu này đồng nghĩa với việc TRƯỢT TRỰC TIẾP.'}}
               </small>
             </div>
           </div>
 
           <!-- Explanation Box -->
-          <div 
-            v-if="userAnswers[currentQuestion.id] !== undefined && currentQuestion.explanation" 
-            class="explanation-box mb-4"
-          >
+          <div v-if="userAnswers[currentQuestion.id] !== undefined && currentQuestion.explanation"
+            class="explanation-box mb-4">
             <div class="d-flex align-items-center gap-2 fw-bold text-warning-emphasis mb-2">
               <i class="bi bi-lightbulb-fill text-warning fs-5"></i>
               <span>Giải thích chi tiết & Mẹo ghi nhớ câu điểm liệt này:</span>
@@ -509,30 +471,19 @@ onMounted(() => {
 
           <!-- Navigation Stepper Buttons -->
           <div class="d-flex align-items-center justify-content-between pt-3 border-top">
-            <button
-              type="button"
-              class="btn btn-outline-secondary px-3 py-2 fw-semibold"
-              :disabled="currentIndex === 0"
-              @click="goToPrev"
-            >
+            <button type="button" class="btn btn-outline-secondary px-3 py-2 fw-semibold" :disabled="currentIndex === 0"
+              @click="goToPrev">
               <i class="bi bi-chevron-left me-1"></i> Câu trước
             </button>
 
-            <button
-              v-if="userAnswers[currentQuestion.id] !== undefined"
-              type="button"
+            <button v-if="userAnswers[currentQuestion.id] !== undefined" type="button"
               class="btn btn-link text-decoration-none text-secondary small fw-semibold"
-              @click="resetCurrentQuestion(currentQuestion.id)"
-            >
+              @click="resetCurrentQuestion(currentQuestion.id)">
               <i class="bi bi-arrow-repeat me-1"></i> Chọn lại câu này
             </button>
 
-            <button
-              type="button"
-              class="btn btn-danger px-4 py-2 fw-semibold shadow-sm"
-              :disabled="currentIndex >= filteredQuestions.length - 1"
-              @click="goToNext"
-            >
+            <button type="button" class="btn btn-danger px-4 py-2 fw-semibold shadow-sm"
+              :disabled="currentIndex >= filteredQuestions.length - 1" @click="goToNext">
               Câu tiếp theo <i class="bi bi-chevron-right ms-1"></i>
             </button>
           </div>
@@ -542,11 +493,8 @@ onMounted(() => {
 
     <!-- MAIN VIEW MODE: 2. LIST ALL MODE (DANH SÁCH CUỘN TẤT CẢ) -->
     <div v-else class="d-flex flex-column gap-4">
-      <div
-        v-for="(question, index) in filteredQuestions"
-        :key="question.id"
-        class="study-question-card border-paralysis p-4"
-      >
+      <div v-for="(question, index) in filteredQuestions" :key="question.id"
+        class="study-question-card border-paralysis p-4">
         <!-- Card Header -->
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
           <div class="d-flex align-items-center gap-2">
@@ -569,26 +517,18 @@ onMounted(() => {
 
         <!-- Question Image -->
         <div v-if="question.imageUrl" class="text-center my-3 bg-light p-2 rounded-3 border">
-          <img 
-            :src="resolveAssetUrl(question.imageUrl)" 
-            :alt="'Hình minh họa câu hỏi ' + question.id" 
-            class="question-img-container" 
-          />
+          <img :src="resolveAssetUrl(question.imageUrl)" :alt="'Hình minh họa câu hỏi ' + question.id"
+            class="question-img-container" />
         </div>
 
         <!-- Answer Options -->
         <div class="d-flex flex-column gap-2 mb-3">
-          <div
-            v-for="ans in question.answers"
-            :key="ans.id"
-            class="study-option-item d-flex align-items-center justify-content-between"
-            :class="{
+          <div v-for="ans in question.answers" :key="ans.id"
+            class="study-option-item d-flex align-items-center justify-content-between" :class="{
               'correct': userAnswers[question.id] !== undefined && ans.isCorrect,
               'wrong': userAnswers[question.id] === ans.id && !ans.isCorrect,
               'locked': userAnswers[question.id] !== undefined
-            }"
-            @click="handleSelectAnswer(question, ans)"
-          >
+            }" @click="handleSelectAnswer(question, ans)">
             <div class="d-flex align-items-center gap-3">
               <div class="study-option-badge">
                 {{ ans.orderNumber }}
@@ -599,38 +539,29 @@ onMounted(() => {
             </div>
 
             <div>
-              <i 
-                v-if="userAnswers[question.id] !== undefined && ans.isCorrect" 
-                class="bi bi-check-circle-fill text-success fs-5"
-              ></i>
-              <i 
-                v-else-if="userAnswers[question.id] === ans.id && !ans.isCorrect" 
-                class="bi bi-x-circle-fill text-danger fs-5"
-              ></i>
+              <i v-if="userAnswers[question.id] !== undefined && ans.isCorrect"
+                class="bi bi-check-circle-fill text-success fs-5"></i>
+              <i v-else-if="userAnswers[question.id] === ans.id && !ans.isCorrect"
+                class="bi bi-x-circle-fill text-danger fs-5"></i>
             </div>
           </div>
         </div>
 
         <!-- Feedback Alert -->
-        <div 
-          v-if="userAnswers[question.id] !== undefined"
+        <div v-if="userAnswers[question.id] !== undefined"
           class="alert py-2 px-3 mb-3 d-flex align-items-center gap-2 rounded-3"
-          :class="question.answers.find(a => a.id === userAnswers[question.id])?.isCorrect ? 'alert-success' : 'alert-danger'"
-        >
-          <i 
-            class="bi fs-5"
-            :class="question.answers.find(a => a.id === userAnswers[question.id])?.isCorrect ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill'"
-          ></i>
+          :class="question.answers.find(a => a.id === userAnswers[question.id])?.isCorrect ? 'alert-success' : 'alert-danger'">
+          <i class="bi fs-5"
+            :class="question.answers.find(a => a.id === userAnswers[question.id])?.isCorrect ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill'"></i>
           <span class="small fw-semibold">
-            {{ question.answers.find(a => a.id === userAnswers[question.id])?.isCorrect ? 'Chính xác! Bạn đã ghi nhớ đúng tình huống này.' : 'CẢNH BÁO: BẠN ĐÃ CHỌN SAI CÂU ĐIỂM LIỆT!' }}
+            {{question.answers.find(a => a.id === userAnswers[question.id])?.isCorrect
+              ? 'Chính xác! Bạn đã ghi nhớ đúng tình huống này.'
+              : 'CẢNH BÁO: BẠN ĐÃ CHỌN SAI CÂU ĐIỂM LIỆT!'}}
           </span>
         </div>
 
         <!-- Explanation Box -->
-        <div 
-          v-if="userAnswers[question.id] !== undefined && question.explanation" 
-          class="explanation-box"
-        >
+        <div v-if="userAnswers[question.id] !== undefined && question.explanation" class="explanation-box">
           <div class="d-flex align-items-center gap-2 fw-bold text-warning-emphasis mb-1">
             <i class="bi bi-lightbulb-fill text-warning fs-5"></i>
             <span>Giải thích chi tiết & Mẹo ghi nhớ:</span>

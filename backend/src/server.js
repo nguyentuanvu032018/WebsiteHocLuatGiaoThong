@@ -6,9 +6,9 @@ const PORT = process.env.PORT || 5000;
 // Khởi chạy máy chủ HTTP
 const server = app.listen(PORT, async () => {
   console.log(`=======================================================`);
-  console.log(`🚀 [Backend Server] Đang chạy tại: http://localhost:${PORT}`);
-  console.log(`📡 [Môi trường]: ${process.env.NODE_ENV || 'development'}`);
-  console.log(`📧 [SMTP Host]: ${process.env.SMTP_HOST || 'Chưa cấu hình'}`);
+  console.log(`[Backend Server] Đang chạy tại: http://localhost:${PORT}`);
+  console.log(`[Môi trường]: ${process.env.NODE_ENV || 'development'}`);
+  console.log(`[SMTP Host]: ${process.env.SMTP_HOST || 'Chưa cấu hình'}`);
   console.log(`=======================================================`);
 
   // Kiểm tra kết nối tới MySQL
@@ -17,9 +17,9 @@ const server = app.listen(PORT, async () => {
 
 // Xử lý sự cố tắt máy chủ đột ngột (Graceful Shutdown)
 process.on('SIGTERM', () => {
-  console.log('🛑 [SIGTERM] Nhận tín hiệu dừng server, đang đóng kết nối...');
+  console.log('[SIGTERM] Nhận tín hiệu dừng server, đang đóng kết nối...');
   server.close(() => {
-    console.log('✅ Máy chủ đã dừng an toàn.');
+    console.log('Máy chủ đã dừng an toàn.');
     process.exit(0);
   });
 });

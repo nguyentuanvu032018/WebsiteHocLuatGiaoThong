@@ -187,19 +187,19 @@ watch(() => route.query.vehicle, (newVal) => {
         </nav>
         <div class="d-flex align-items-center gap-2">
           <h2 class="fw-bolder text-dark mb-0">
-            <i class="bi bi-cash-stack text-warning me-2"></i>Tra Cứu Mức Xử Phạt Vi Phạm Giao Thông
+            Tra Cứu Mức Xử Phạt Vi Phạm Giao Thông
           </h2>
-          <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-1 fs-xxs">Nghị định 100/123</span>
         </div>
         <p class="text-secondary small mt-1 mb-0">
-          Căn cứ Nghị định 100/2019/NĐ-CP và Nghị định 123/2021/NĐ-CP sửa đổi, bổ sung quy định xử phạt vi phạm hành chính đường bộ.
+          Căn cứ Nghị định 100/2019/NĐ-CP và Nghị định 123/2021/NĐ-CP sửa đổi, bổ sung quy định xử phạt vi phạm hành
+          chính đường bộ.
         </p>
       </div>
 
       <!-- Quick Link to Signs Lookup -->
       <div>
         <router-link to="/lookup/signs" class="btn btn-soft-primary px-3 py-2 fw-semibold">
-          <i class="bi bi-signpost-2 me-1"></i> Tra cứu biển báo giao thông
+          Tra cứu biển báo giao thông
         </router-link>
       </div>
     </div>
@@ -210,44 +210,30 @@ watch(() => route.query.vehicle, (newVal) => {
         <span class="fw-bold text-dark small">
           <i class="bi bi-truck-front-fill text-primary me-1"></i> Lọc theo loại phương tiện:
         </span>
-        <button 
-          v-if="selectedVehicleType !== null" 
-          @click="selectVehicleType(null)" 
-          class="btn btn-sm btn-link text-decoration-none p-0 text-primary small fw-semibold"
-        >
+        <button v-if="selectedVehicleType !== null" @click="selectVehicleType(null)"
+          class="btn btn-sm btn-link text-decoration-none p-0 text-primary small fw-semibold">
           <i class="bi bi-arrow-repeat me-1"></i> Xem tất cả phương tiện
         </button>
       </div>
 
       <div class="d-flex flex-wrap gap-2">
         <!-- Tất cả -->
-        <button
-          type="button"
-          class="btn btn-sm px-3 py-2 study-chapter-pill"
+        <button type="button" class="btn btn-sm px-3 py-2 study-chapter-pill"
           :class="selectedVehicleType === null ? 'active' : 'btn-light border text-secondary'"
-          @click="selectVehicleType(null)"
-        >
+          @click="selectVehicleType(null)">
           <i class="bi bi-grid-fill me-1"></i> Tất cả phương tiện (35)
         </button>
 
         <!-- Nhóm phương tiện -->
-        <button
-          v-for="cat in categories"
-          :key="cat.id"
-          type="button"
+        <button v-for="cat in categories" :key="cat.id" type="button"
           class="btn btn-sm px-3 py-2 study-chapter-pill d-flex align-items-center gap-2"
           :class="selectedVehicleType === cat.vehicle_type ? 'active' : 'btn-light border text-dark'"
-          @click="selectVehicleType(cat.vehicle_type)"
-        >
-          <i 
-            class="bi"
-            :class="cat.vehicle_type === 'XE_MAY' ? 'bi-bicycle' : (cat.vehicle_type === 'OTO' ? 'bi-car-front-fill' : 'bi-person-walking')"
-          ></i>
+          @click="selectVehicleType(cat.vehicle_type)">
+          <i class="bi"
+            :class="cat.vehicle_type === 'XE_MAY' ? 'bi-bicycle' : (cat.vehicle_type === 'OTO' ? 'bi-car-front-fill' : 'bi-person-walking')"></i>
           <span>{{ cat.name }}</span>
-          <span 
-            class="badge rounded-pill"
-            :class="selectedVehicleType === cat.vehicle_type ? 'bg-white text-primary' : 'bg-primary-subtle text-primary'"
-          >
+          <span class="badge rounded-pill"
+            :class="selectedVehicleType === cat.vehicle_type ? 'bg-white text-primary' : 'bg-primary-subtle text-primary'">
             {{ cat.fine_count }} lỗi
           </span>
         </button>
@@ -263,19 +249,11 @@ watch(() => route.query.vehicle, (newVal) => {
             <span class="input-group-text bg-light text-secondary border-end-0">
               <i class="bi bi-search"></i>
             </span>
-            <input
-              v-model="searchKeyword"
-              @input="handleSearchInput"
-              type="text"
+            <input v-model="searchKeyword" @input="handleSearchInput" type="text"
               class="form-control border-start-0 ps-0"
-              placeholder="Nhập hành vi: nồng độ cồn, tốc độ, đèn đỏ, mũ bảo hiểm..."
-            />
-            <button 
-              v-if="searchKeyword" 
-              @click="searchKeyword = ''; loadFines();" 
-              class="btn btn-outline-secondary border-start-0" 
-              type="button"
-            >
+              placeholder="Nhập hành vi: nồng độ cồn, tốc độ, đèn đỏ, mũ bảo hiểm..." />
+            <button v-if="searchKeyword" @click="searchKeyword = ''; loadFines();"
+              class="btn btn-outline-secondary border-start-0" type="button">
               <i class="bi bi-x-lg"></i>
             </button>
           </div>
@@ -285,44 +263,29 @@ watch(() => route.query.vehicle, (newVal) => {
         <div class="col-12 col-md-6 col-lg-7">
           <div class="d-flex flex-wrap align-items-center justify-content-md-end gap-1">
             <span class="small text-secondary me-1 d-none d-lg-inline">Khung phạt:</span>
-            <button
-              type="button"
-              class="btn btn-sm py-1 px-2"
+            <button type="button" class="btn btn-sm py-1 px-2"
               :class="fineRange === 'all' ? 'btn-secondary text-white' : 'btn-outline-secondary'"
-              @click="changeFineRange('all')"
-            >
+              @click="changeFineRange('all')">
               Tất cả
             </button>
-            <button
-              type="button"
-              class="btn btn-sm py-1 px-2"
+            <button type="button" class="btn btn-sm py-1 px-2"
               :class="fineRange === 'under1m' ? 'btn-success text-white' : 'btn-outline-success'"
-              @click="changeFineRange('under1m')"
-            >
+              @click="changeFineRange('under1m')">
               &lt; 1 Triệu
             </button>
-            <button
-              type="button"
-              class="btn btn-sm py-1 px-2"
+            <button type="button" class="btn btn-sm py-1 px-2"
               :class="fineRange === '1m-5m' ? 'btn-warning text-dark' : 'btn-outline-warning text-dark'"
-              @click="changeFineRange('1m-5m')"
-            >
+              @click="changeFineRange('1m-5m')">
               1 - 5 Triệu
             </button>
-            <button
-              type="button"
-              class="btn btn-sm py-1 px-2"
+            <button type="button" class="btn btn-sm py-1 px-2"
               :class="fineRange === '5m-10m' ? 'btn-primary text-white' : 'btn-outline-primary'"
-              @click="changeFineRange('5m-10m')"
-            >
+              @click="changeFineRange('5m-10m')">
               5 - 10 Triệu
             </button>
-            <button
-              type="button"
-              class="btn btn-sm py-1 px-2"
+            <button type="button" class="btn btn-sm py-1 px-2"
               :class="fineRange === 'over10m' ? 'btn-danger text-white' : 'btn-outline-danger'"
-              @click="changeFineRange('over10m')"
-            >
+              @click="changeFineRange('over10m')">
               &gt; 10 Triệu (Nặng)
             </button>
           </div>
@@ -343,11 +306,7 @@ watch(() => route.query.vehicle, (newVal) => {
       </div>
 
       <div class="d-flex align-items-center gap-2">
-        <select 
-          v-model="limit" 
-          @change="currentPage = 1; loadFines();" 
-          class="form-select form-select-sm w-auto"
-        >
+        <select v-model="limit" @change="currentPage = 1; loadFines();" class="form-select form-select-sm w-auto">
           <option :value="10">10 kết quả / trang</option>
           <option :value="20">20 kết quả / trang</option>
           <option :value="35">Toàn bộ 35 kết quả</option>
@@ -377,7 +336,8 @@ watch(() => route.query.vehicle, (newVal) => {
       <h5 class="fw-bold text-dark">Không tìm thấy mức phạt phù hợp</h5>
       <p class="text-muted small">Hãy thử xóa từ khóa tìm kiếm hoặc chọn lại mức tiền phạt.</p>
       <div>
-        <button @click="selectedVehicleType = null; searchKeyword = ''; fineRange = 'all'; loadFines();" class="btn btn-primary btn-sm">
+        <button @click="selectedVehicleType = null; searchKeyword = ''; fineRange = 'all'; loadFines();"
+          class="btn btn-primary btn-sm">
           Khôi phục bộ lọc
         </button>
       </div>
@@ -385,12 +345,7 @@ watch(() => route.query.vehicle, (newVal) => {
 
     <!-- Fines List -->
     <div v-else class="d-flex flex-column gap-3 mb-4">
-      <div
-        v-for="fine in fines"
-        :key="fine.id"
-        class="fine-card p-4"
-        :class="getFineCardClass(fine.vehicleType)"
-      >
+      <div v-for="fine in fines" :key="fine.id" class="fine-card p-4" :class="getFineCardClass(fine.vehicleType)">
         <div class="d-flex flex-column flex-md-row align-items-md-start justify-content-between gap-3">
           <!-- Left: Violation Content -->
           <div class="flex-grow-1">
@@ -417,13 +372,11 @@ watch(() => route.query.vehicle, (newVal) => {
             </p>
 
             <!-- Additional Penalty (Hình phạt bổ sung) -->
-            <div 
-              v-if="fine.penaltyAddition && fine.penaltyAddition !== 'Không áp dụng hình phạt bổ sung.'"
-              class="penalty-addition-box d-flex align-items-start gap-2"
-            >
+            <div v-if="fine.penaltyAddition && fine.penaltyAddition !== 'Không áp dụng hình phạt bổ sung.'"
+              class="penalty-addition-box d-flex align-items-start gap-2">
               <i class="bi bi-exclamation-octagon-fill text-danger fs-6 flex-shrink-0 mt-1"></i>
               <div>
-                <strong class="text-danger">Hình phạt bổ sung:</strong> 
+                <strong class="text-danger">Hình phạt bổ sung:</strong>
                 <span class="text-dark">{{ fine.penaltyAddition }}</span>
               </div>
             </div>
@@ -449,9 +402,11 @@ watch(() => route.query.vehicle, (newVal) => {
     </div>
 
     <!-- Pagination -->
-    <div v-if="totalPages > 1" class="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3 pt-3 border-top">
+    <div v-if="totalPages > 1"
+      class="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3 pt-3 border-top">
       <div class="small text-secondary">
-        Trang <span class="fw-bold text-dark">{{ currentPage }}</span> / <span class="fw-bold text-dark">{{ totalPages }}</span> 
+        Trang <span class="fw-bold text-dark">{{ currentPage }}</span> / <span class="fw-bold text-dark">{{ totalPages
+        }}</span>
         (Tổng số {{ totalFines }} hành vi vi phạm)
       </div>
 
@@ -462,18 +417,10 @@ watch(() => route.query.vehicle, (newVal) => {
               <i class="bi bi-chevron-left me-1"></i> Trước
             </button>
           </li>
-          
-          <li 
-            v-for="p in totalPages" 
-            :key="p" 
-            class="page-item"
-            :class="{ active: p === currentPage }"
-          >
-            <button 
-              v-if="p === 1 || p === totalPages || (p >= currentPage - 2 && p <= currentPage + 2)" 
-              class="page-link" 
-              @click="changePage(p)"
-            >
+
+          <li v-for="p in totalPages" :key="p" class="page-item" :class="{ active: p === currentPage }">
+            <button v-if="p === 1 || p === totalPages || (p >= currentPage - 2 && p <= currentPage + 2)"
+              class="page-link" @click="changePage(p)">
               {{ p }}
             </button>
             <span v-else-if="p === currentPage - 3 || p === currentPage + 3" class="page-link disabled">

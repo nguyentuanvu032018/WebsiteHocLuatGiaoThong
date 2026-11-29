@@ -18,6 +18,19 @@ const endpoint = (serviceMethod, includeRequest = false) => async (req, res, nex
 
 class AdminController {
   getDashboardStats = endpoint(adminService.getDashboardStats);
+  exportDashboardActivity = async (req, res, next) => {
+    try {
+      const { buffer, fileName } = await adminService.exportDashboardActivity({ query: req.query });
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+      return res.send(buffer);
+    } catch (error) {
+      if (error.statusCode) {
+        return errorResponse(res, error.message, error.statusCode);
+      }
+      return next(error);
+    }
+  };
   getSignCategories = endpoint(adminService.getSignCategories);
   getSigns = endpoint(adminService.getSigns, true);
   createSign = endpoint(adminService.createSign, true);

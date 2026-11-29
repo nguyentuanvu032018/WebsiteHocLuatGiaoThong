@@ -181,7 +181,7 @@ function renderMarkdown(text) {
         <ol class="breadcrumb mb-0 small">
           <li class="breadcrumb-item">
             <router-link to="/" class="text-decoration-none text-muted">
-              <i class="bi bi-house-door me-1"></i>Trang chủ
+              Trang chủ
             </router-link>
           </li>
           <li class="breadcrumb-item text-muted">Tra cứu</li>
@@ -204,17 +204,10 @@ function renderMarkdown(text) {
                 </div>
                 <div>
                   <h5 class="mb-0 fw-bold text-white">Trợ lý Luật Giao Thông</h5>
-                  <div class="d-flex align-items-center gap-2">
-                    <span class="status-dot bg-success"></span>
-                    <small class="text-white-50">Powered by Groq</small>
-                  </div>
                 </div>
               </div>
-              <button
-                @click="handleClearChat"
-                class="btn btn-outline-light btn-sm rounded-pill px-3"
-                title="Cuộc trò chuyện mới"
-              >
+              <button @click="handleClearChat" class="btn btn-outline-light btn-sm rounded-pill px-3"
+                title="Cuộc trò chuyện mới">
                 <i class="bi bi-arrow-clockwise me-1"></i>Làm mới
               </button>
             </div>
@@ -228,24 +221,16 @@ function renderMarkdown(text) {
                   <i class="bi bi-lightning-charge me-1"></i>Hoặc chọn câu hỏi gợi ý:
                 </p>
                 <div class="d-flex flex-wrap justify-content-center gap-2">
-                  <button
-                    v-for="(q, idx) in quickQuestions"
-                    :key="idx"
-                    @click="handleQuickQuestion(q.text)"
-                    class="btn btn-outline-primary btn-sm rounded-pill px-3 py-2 quick-btn"
-                  >
+                  <button v-for="(q, idx) in quickQuestions" :key="idx" @click="handleQuickQuestion(q.text)"
+                    class="btn btn-outline-primary btn-sm rounded-pill px-3 py-2 quick-btn">
                     <span class="me-1">{{ q.icon }}</span> {{ q.text }}
                   </button>
                 </div>
               </div>
 
               <!-- Message Bubbles -->
-              <div
-                v-for="(msg, idx) in messages"
-                :key="idx"
-                class="message-row"
-                :class="{ 'message-user': msg.role === 'user', 'message-assistant': msg.role === 'assistant' }"
-              >
+              <div v-for="(msg, idx) in messages" :key="idx" class="message-row"
+                :class="{ 'message-user': msg.role === 'user', 'message-assistant': msg.role === 'assistant' }">
                 <!-- Avatar -->
                 <div class="message-avatar" v-if="msg.role === 'assistant'">
                   <div class="avatar-circle avatar-ai">
@@ -288,22 +273,11 @@ function renderMarkdown(text) {
             <!-- Input Area -->
             <div class="chat-input">
               <div class="input-wrapper">
-                <textarea
-                  ref="inputRef"
-                  v-model="inputMessage"
-                  @keydown="handleKeydown"
-                  class="form-control chat-textarea"
-                  placeholder="Nhập câu hỏi về luật giao thông..."
-                  rows="1"
-                  :disabled="isLoading"
-                  maxlength="2000"
-                ></textarea>
-                <button
-                  @click="handleSend"
-                  class="btn btn-primary btn-send"
-                  :disabled="!inputMessage.trim() || isLoading"
-                  title="Gửi (Enter)"
-                >
+                <textarea ref="inputRef" v-model="inputMessage" @keydown="handleKeydown"
+                  class="form-control chat-textarea" placeholder="Nhập câu hỏi về luật giao thông..." rows="1"
+                  :disabled="isLoading" maxlength="2000"></textarea>
+                <button @click="handleSend" class="btn btn-primary btn-send"
+                  :disabled="!inputMessage.trim() || isLoading" title="Gửi (Enter)">
                   <i class="bi" :class="isLoading ? 'bi-hourglass-split spin' : 'bi-send-fill'"></i>
                 </button>
               </div>
@@ -369,8 +343,15 @@ function renderMarkdown(text) {
 }
 
 @keyframes pulse-dot {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.4;
+  }
 }
 
 /* ─── Messages Area ────────────────────────────────────────────────────────── */
@@ -386,9 +367,11 @@ function renderMarkdown(text) {
 .chat-messages::-webkit-scrollbar {
   width: 6px;
 }
+
 .chat-messages::-webkit-scrollbar-track {
   background: transparent;
 }
+
 .chat-messages::-webkit-scrollbar-thumb {
   background: #d1d5db;
   border-radius: 3px;
@@ -417,6 +400,7 @@ function renderMarkdown(text) {
     opacity: 0;
     transform: translateY(10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -506,15 +490,27 @@ function renderMarkdown(text) {
   animation: typingBounce 1.4s infinite ease-in-out;
 }
 
-.typing-indicator span:nth-child(1) { animation-delay: 0s; }
-.typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
-.typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+.typing-indicator span:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.typing-indicator span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.typing-indicator span:nth-child(3) {
+  animation-delay: 0.4s;
+}
 
 @keyframes typingBounce {
-  0%, 60%, 100% {
+
+  0%,
+  60%,
+  100% {
     transform: translateY(0);
     opacity: 0.4;
   }
+
   30% {
     transform: translateY(-8px);
     opacity: 1;
@@ -605,8 +601,13 @@ function renderMarkdown(text) {
 }
 
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .input-hint {

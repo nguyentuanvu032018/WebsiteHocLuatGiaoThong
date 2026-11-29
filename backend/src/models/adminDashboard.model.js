@@ -105,6 +105,37 @@ class AdminDashboardModel {
       topStudentsRows
     };
   }
+
+  static async getActivityReportRows({ period, year }) {
+    const periodFunction = period === 'quarter' ? 'QUARTER' : 'MONTH';
+    const startDate = `${year}-01-01 00:00:00`;
+    const endDate = `${year + 1}-01-01 00:00:00`;
+    const [examRows] = await pool.query(`
+      SELECT
+        ${periodFunction}(s.submitted_at) AS period_number,
+        COUNT(*) AS total_exams,
+        SUM(CASE WHEN s.is_passed = 1 THEN 1 ELSE 0 END) AS passed_exams,
+        SUM(CASE WHEN s.is_passed = 0 THEN 1 ELSE 0 END) AS failed_exams,
+        COALESCE(SUM(s.score), 0) AS score_sum
+      FROM exam_sessions s
+      WHERE s.submitted_at >= ? AND s.submitted_at < ?
+      GROUP BY period_number
+      ORDER BY period_number ASC
+    `, [startDate, endDate]);
+
+    const [studentRows] = await pool.query(`
+      SELECT
+        ${periodFunction}(u.created_at) AS period_number,
+        COUNT(*) AS new_students
+      FROM users u
+      WHERE u.role = 'student'
+        AND u.created_at >= ? AND u.created_at < ?
+      GROUP BY period_number
+      ORDER BY period_number ASC
+    `, [startDate, endDate]);
+
+    return { examRows, studentRows };
+  }
 }
 
 module.exports = AdminDashboardModel;

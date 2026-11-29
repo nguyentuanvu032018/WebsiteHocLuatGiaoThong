@@ -35,7 +35,7 @@ const userAnswers = ref({});
 const stats = computed(() => {
   let correct = 0;
   let wrong = 0;
-  
+
   for (const q of questions.value) {
     const selectedAnsId = userAnswers.value[q.id];
     if (selectedAnsId !== undefined) {
@@ -189,7 +189,6 @@ watch(() => [route.query.group, route.query.chapter], async () => {
           </ol>
         </nav>
         <h2 class="fw-bolder text-dark mb-1">
-          <i class="bi bi-journal-check text-primary me-2"></i>
           Ôn thi hạng {{ selectedGroup.label }}
         </h2>
         <p class="text-secondary small mb-0">
@@ -199,10 +198,12 @@ watch(() => [route.query.group, route.query.chapter], async () => {
 
       <!-- Quick Action: Go to 60 Paralysis Questions -->
       <div class="d-flex align-items-center gap-2">
-        <router-link :to="{ path: '/exam', query: { group: groupCode } }" class="btn btn-primary px-3 py-2 fw-semibold shadow-sm">
+        <router-link :to="{ path: '/exam', query: { group: groupCode } }"
+          class="btn btn-primary px-3 py-2 fw-semibold shadow-sm">
           <i class="bi bi-play-circle me-1"></i>Thi thử hạng {{ selectedGroup.label }}
         </router-link>
-        <router-link :to="{ path: '/exam/history', query: { group: groupCode } }" class="btn btn-outline-primary px-3 py-2 fw-semibold">
+        <router-link :to="{ path: '/exam/history', query: { group: groupCode } }"
+          class="btn btn-outline-primary px-3 py-2 fw-semibold">
           <i class="bi bi-clock-history me-1"></i>Lịch sử
         </router-link>
       </div>
@@ -219,26 +220,17 @@ watch(() => [route.query.group, route.query.chapter], async () => {
 
       <div class="d-flex flex-wrap gap-2">
         <!-- 7 Chương -->
-        <button
-          v-for="chap in studyChapters"
-          :key="chap.id"
-          type="button"
+        <button v-for="chap in studyChapters" :key="chap.id" type="button"
           class="btn btn-sm px-3 py-2 study-chapter-pill d-flex align-items-center gap-2"
           :class="selectedChapterId === chap.id ? 'active' : 'btn-light border text-dark'"
-          @click="selectChapter(chap.id)"
-        >
+          @click="selectChapter(chap.id)">
           <span>{{ chap.title.split(':')[0] }}</span>
-          <span 
-            class="badge rounded-pill"
-            :class="selectedChapterId === chap.id ? 'bg-white text-primary' : 'bg-primary-subtle text-primary'"
-          >
+          <span class="badge rounded-pill"
+            :class="selectedChapterId === chap.id ? 'bg-white text-primary' : 'bg-primary-subtle text-primary'">
             {{ chap.totalQuestions }} câu
           </span>
-          <span 
-            v-if="chap.paralysisQuestions > 0" 
-            class="badge bg-danger rounded-pill fs-xxs" 
-            title="Số câu điểm liệt trong chương"
-          >
+          <span v-if="chap.paralysisQuestions > 0" class="badge bg-danger rounded-pill fs-xxs"
+            title="Số câu điểm liệt trong chương">
             {{ chap.paralysisQuestions }} liệt
           </span>
         </button>
@@ -254,19 +246,10 @@ watch(() => [route.query.group, route.query.chapter], async () => {
             <span class="input-group-text bg-light text-secondary border-end-0">
               <i class="bi bi-search"></i>
             </span>
-            <input
-              v-model="searchKeyword"
-              @input="handleSearchInput"
-              type="text"
-              class="form-control border-start-0 ps-0"
-              placeholder="Tìm kiếm nội dung câu hỏi..."
-            />
-            <button 
-              v-if="searchKeyword" 
-              @click="searchKeyword = ''; loadQuestions();" 
-              class="btn btn-outline-secondary border-start-0" 
-              type="button"
-            >
+            <input v-model="searchKeyword" @input="handleSearchInput" type="text"
+              class="form-control border-start-0 ps-0" placeholder="Tìm kiếm nội dung câu hỏi..." />
+            <button v-if="searchKeyword" @click="searchKeyword = ''; loadQuestions();"
+              class="btn btn-outline-secondary border-start-0" type="button">
               <i class="bi bi-x-lg"></i>
             </button>
           </div>
@@ -274,12 +257,8 @@ watch(() => [route.query.group, route.query.chapter], async () => {
 
         <!-- Paralysis Filter Button -->
         <div class="col-6 col-md-3">
-          <button
-            type="button"
-            class="btn w-100 py-2 d-flex align-items-center justify-content-center gap-1"
-            :class="onlyParalysis ? 'btn-danger shadow-sm' : 'btn-outline-danger'"
-            @click="toggleParalysisFilter"
-          >
+          <button type="button" class="btn w-100 py-2 d-flex align-items-center justify-content-center gap-1"
+            :class="onlyParalysis ? 'btn-danger shadow-sm' : 'btn-outline-danger'" @click="toggleParalysisFilter">
             <i class="bi bi-exclamation-triangle-fill"></i>
             <span class="fw-semibold small">
               {{ onlyParalysis ? 'Đang lọc câu điểm liệt' : 'Chỉ lọc câu điểm liệt' }}
@@ -290,20 +269,12 @@ watch(() => [route.query.group, route.query.chapter], async () => {
         <!-- Mode Toggle (Luyện tập / Xem nhanh đáp án) -->
         <div class="col-6 col-md-4 text-end">
           <div class="btn-group w-100" role="group">
-            <button
-              type="button"
-              class="btn btn-sm py-2"
-              :class="studyMode === 'practice' ? 'btn-primary' : 'btn-outline-primary'"
-              @click="studyMode = 'practice'"
-            >
+            <button type="button" class="btn btn-sm py-2"
+              :class="studyMode === 'practice' ? 'btn-primary' : 'btn-outline-primary'" @click="studyMode = 'practice'">
               <i class="bi bi-pencil-square me-1"></i> Tự giải bài
             </button>
-            <button
-              type="button"
-              class="btn btn-sm py-2"
-              :class="studyMode === 'reveal' ? 'btn-primary' : 'btn-outline-primary'"
-              @click="studyMode = 'reveal'"
-            >
+            <button type="button" class="btn btn-sm py-2"
+              :class="studyMode === 'reveal' ? 'btn-primary' : 'btn-outline-primary'" @click="studyMode = 'reveal'">
               <i class="bi bi-eye-fill me-1"></i> Xem đáp án & mẹo
             </button>
           </div>
@@ -317,7 +288,8 @@ watch(() => [route.query.group, route.query.chapter], async () => {
         <span class="badge bg-secondary rounded-pill px-3 py-2">
           Tổng số: {{ totalQuestions }} câu hỏi
         </span>
-        <span v-if="selectedChapterId" class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">
+        <span v-if="selectedChapterId"
+          class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">
           Đang xem chương {{ selectedChapterId }}
         </span>
         <span v-if="onlyParalysis" class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2">
@@ -337,12 +309,8 @@ watch(() => [route.query.group, route.query.chapter], async () => {
         <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">
           <i class="bi bi-x-lg"></i> {{ stats.wrong }} sai
         </span>
-        <button 
-          v-if="stats.answered > 0" 
-          @click="resetPracticeSession" 
-          class="btn btn-sm btn-outline-secondary py-0 px-2 fs-xs"
-          title="Làm lại các câu trên trang này"
-        >
+        <button v-if="stats.answered > 0" @click="resetPracticeSession"
+          class="btn btn-sm btn-outline-secondary py-0 px-2 fs-xs" title="Làm lại các câu trên trang này">
           <i class="bi bi-arrow-clockwise"></i> Làm lại
         </button>
       </div>
@@ -365,7 +333,8 @@ watch(() => [route.query.group, route.query.chapter], async () => {
     </div>
 
     <!-- No chapter selected -->
-    <div v-else-if="selectedChapterId === null || selectedChapterId === undefined || selectedChapterId === ''" class="card border border-light-subtle shadow-sm rounded-4 p-5 text-center bg-white">
+    <div v-else-if="selectedChapterId === null || selectedChapterId === undefined || selectedChapterId === ''"
+      class="card border border-light-subtle shadow-sm rounded-4 p-5 text-center bg-white">
       <i class="bi bi-info-circle fs-1 text-primary mb-3"></i>
       <h5 class="fw-bold text-dark mb-2">Vui lòng chọn chương</h5>
       <p class="text-secondary small mb-0">Hãy chọn một chương ở danh sách trên để bắt đầu ôn tập.</p>
@@ -377,7 +346,8 @@ watch(() => [route.query.group, route.query.chapter], async () => {
       <h5 class="fw-bold text-dark">Không tìm thấy câu hỏi phù hợp</h5>
       <p class="text-muted small">Hãy thử thay đổi từ khóa tìm kiếm hoặc chọn chương khác.</p>
       <div>
-        <button @click="selectedChapterId = null; searchKeyword = ''; onlyParalysis = false; loadQuestions();" class="btn btn-primary btn-sm">
+        <button @click="selectedChapterId = null; searchKeyword = ''; onlyParalysis = false; loadQuestions();"
+          class="btn btn-primary btn-sm">
           Khôi phục bộ lọc
         </button>
       </div>
@@ -385,12 +355,8 @@ watch(() => [route.query.group, route.query.chapter], async () => {
 
     <!-- Question Cards List -->
     <div v-else class="d-flex flex-column gap-4">
-      <div
-        v-for="(question, index) in questions"
-        :key="question.id"
-        class="study-question-card p-4"
-        :class="{ 'border-paralysis': question.isParalysis }"
-      >
+      <div v-for="(question, index) in questions" :key="question.id" class="study-question-card p-4"
+        :class="{ 'border-paralysis': question.isParalysis }">
         <!-- Card Header: Badges & Tags -->
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
           <div class="d-flex align-items-center gap-2">
@@ -405,10 +371,8 @@ watch(() => [route.query.group, route.query.chapter], async () => {
           </div>
 
           <!-- Paralysis Warning Badge -->
-          <span 
-            v-if="question.isParalysis" 
-            class="badge bg-danger-gradient px-3 py-2 rounded-pill shadow-sm animate-pulse"
-          >
+          <span v-if="question.isParalysis"
+            class="badge bg-danger-gradient px-3 py-2 rounded-pill shadow-sm animate-pulse">
             <i class="bi bi-exclamation-triangle-fill me-1"></i> CÂU ĐIỂM LIỆT (BẮT BUỘC ĐÚNG)
           </span>
         </div>
@@ -420,27 +384,19 @@ watch(() => [route.query.group, route.query.chapter], async () => {
 
         <!-- Question Image (If applicable) -->
         <div v-if="question.imageUrl" class="text-center my-3 bg-light p-2 rounded-3 border">
-          <img 
-            :src="resolveAssetUrl(question.imageUrl)" 
-            :alt="'Hình minh họa câu hỏi ' + question.id" 
-            class="question-img-container" 
-          />
+          <img :src="resolveAssetUrl(question.imageUrl)" :alt="'Hình minh họa câu hỏi ' + question.id"
+            class="question-img-container" />
         </div>
 
         <!-- Answers Options -->
         <div class="d-flex flex-column gap-2 mb-3">
-          <div
-            v-for="ans in question.answers"
-            :key="ans.id"
-            class="study-option-item d-flex align-items-center justify-content-between"
-            :class="{
+          <div v-for="ans in question.answers" :key="ans.id"
+            class="study-option-item d-flex align-items-center justify-content-between" :class="{
               // Chế độ Luyện tập
               'correct': (studyMode === 'practice' && userAnswers[question.id] !== undefined && ans.isCorrect) || (studyMode === 'reveal' && ans.isCorrect),
               'wrong': studyMode === 'practice' && userAnswers[question.id] === ans.id && !ans.isCorrect,
               'locked': studyMode === 'practice' && userAnswers[question.id] !== undefined
-            }"
-            @click="handleSelectAnswer(question, ans)"
-          >
+            }" @click="handleSelectAnswer(question, ans)">
             <div class="d-flex align-items-center gap-3">
               <!-- Option Order Letter/Number Badge -->
               <div class="study-option-badge">
@@ -455,35 +411,27 @@ watch(() => [route.query.group, route.query.chapter], async () => {
             <!-- Result Status Icon -->
             <div>
               <!-- Khi người dùng chọn đúng hoặc chế độ xem sẵn -->
-              <i 
-                v-if="(studyMode === 'practice' && userAnswers[question.id] !== undefined && ans.isCorrect) || (studyMode === 'reveal' && ans.isCorrect)" 
-                class="bi bi-check-circle-fill text-success fs-5"
-              ></i>
+              <i v-if="(studyMode === 'practice' && userAnswers[question.id] !== undefined && ans.isCorrect) || (studyMode === 'reveal' && ans.isCorrect)"
+                class="bi bi-check-circle-fill text-success fs-5"></i>
               <!-- Khi người dùng chọn phương án sai này -->
-              <i 
-                v-else-if="studyMode === 'practice' && userAnswers[question.id] === ans.id && !ans.isCorrect" 
-                class="bi bi-x-circle-fill text-danger fs-5"
-              ></i>
+              <i v-else-if="studyMode === 'practice' && userAnswers[question.id] === ans.id && !ans.isCorrect"
+                class="bi bi-x-circle-fill text-danger fs-5"></i>
             </div>
           </div>
         </div>
 
         <!-- Interactive Feedback Message (Practice Mode) -->
-        <div 
-          v-if="studyMode === 'practice' && userAnswers[question.id] !== undefined"
+        <div v-if="studyMode === 'practice' && userAnswers[question.id] !== undefined"
           class="alert py-2 px-3 mb-3 d-flex align-items-center gap-2 rounded-3"
-          :class="question.answers.find(a => a.id === userAnswers[question.id])?.isCorrect ? 'alert-success' : 'alert-danger'"
-        >
-          <i 
-            class="bi fs-5"
-            :class="question.answers.find(a => a.id === userAnswers[question.id])?.isCorrect ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill'"
-          ></i>
+          :class="question.answers.find(a => a.id === userAnswers[question.id])?.isCorrect ? 'alert-success' : 'alert-danger'">
+          <i class="bi fs-5"
+            :class="question.answers.find(a => a.id === userAnswers[question.id])?.isCorrect ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill'"></i>
           <span class="small fw-semibold">
             <template v-if="question.answers.find(a => a.id === userAnswers[question.id])?.isCorrect">
               Chính xác! Bạn đã chọn đúng đáp án cho câu hỏi này.
             </template>
             <template v-else>
-              Chưa chính xác! Đáp án đúng là phương án {{ question.answers.find(a => a.isCorrect)?.orderNumber }}.
+              Chưa chính xác! Đáp án đúng là phương án {{question.answers.find(a => a.isCorrect)?.orderNumber}}.
               <span v-if="question.isParalysis" class="fw-bold text-danger">
                 (Lưu ý: Đây là câu điểm liệt, nếu làm sai trong bài thi thật bạn sẽ bị trượt trực tiếp!)
               </span>
@@ -492,10 +440,8 @@ watch(() => [route.query.group, route.query.chapter], async () => {
         </div>
 
         <!-- Explanation / Memo Tips Box -->
-        <div 
-          v-if="(studyMode === 'reveal' || userAnswers[question.id] !== undefined) && question.explanation" 
-          class="explanation-box"
-        >
+        <div v-if="(studyMode === 'reveal' || userAnswers[question.id] !== undefined) && question.explanation"
+          class="explanation-box">
           <div class="d-flex align-items-center gap-2 fw-bold text-warning-emphasis mb-1">
             <i class="bi bi-lightbulb-fill text-warning fs-5"></i>
             <span>Giải thích chi tiết & Mẹo ghi nhớ:</span>
@@ -508,9 +454,11 @@ watch(() => [route.query.group, route.query.chapter], async () => {
     </div>
 
     <!-- Pagination Controls -->
-    <div v-if="totalPages > 1" class="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3 mt-4 pt-3 border-top">
+    <div v-if="totalPages > 1"
+      class="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3 mt-4 pt-3 border-top">
       <div class="small text-secondary">
-        Trang <span class="fw-bold text-dark">{{ currentPage }}</span> / <span class="fw-bold text-dark">{{ totalPages }}</span> 
+        Trang <span class="fw-bold text-dark">{{ currentPage }}</span> / <span class="fw-bold text-dark">{{ totalPages
+        }}</span>
         (Tổng số {{ totalQuestions }} câu hỏi)
       </div>
 
@@ -521,18 +469,10 @@ watch(() => [route.query.group, route.query.chapter], async () => {
               <i class="bi bi-chevron-left me-1"></i> Trang trước
             </button>
           </li>
-          
-          <li 
-            v-for="p in totalPages" 
-            :key="p" 
-            class="page-item"
-            :class="{ active: p === currentPage }"
-          >
-            <button 
-              v-if="p === 1 || p === totalPages || (p >= currentPage - 2 && p <= currentPage + 2)" 
-              class="page-link" 
-              @click="changePage(p)"
-            >
+
+          <li v-for="p in totalPages" :key="p" class="page-item" :class="{ active: p === currentPage }">
+            <button v-if="p === 1 || p === totalPages || (p >= currentPage - 2 && p <= currentPage + 2)"
+              class="page-link" @click="changePage(p)">
               {{ p }}
             </button>
             <span v-else-if="p === currentPage - 3 || p === currentPage + 3" class="page-link disabled">

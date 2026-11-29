@@ -23,11 +23,11 @@ const pool = mysql.createPool({
 async function testConnection() {
   try {
     const connection = await pool.getConnection();
-    console.log('✅ [MySQL] Kết nối cơ sở dữ liệu traffic_exam_db thành công!');
+    console.log('[MySQL] Kết nối cơ sở dữ liệu traffic_exam_db thành công!');
     connection.release();
   } catch (error) {
-    console.error('❌ [MySQL] Lỗi kết nối CSDL:', error.message);
-    console.error('👉 Vui lòng kiểm tra lại cấu hình DB trong file backend/.env và chắc chắn MySQL Server đang bật.');
+    console.error('[MySQL] Lỗi kết nối CSDL:', error.message);
+    console.error('Vui lòng kiểm tra lại cấu hình DB trong file backend/.env và chắc chắn MySQL Server đang bật.');
   }
 }
 
