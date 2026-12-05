@@ -28,10 +28,22 @@ export const isAdminApiRequest = (method, pathname) => {
     !['GET', 'HEAD'].includes(normalizedMethod)
 }
 
+const isAdminPortalServer = (server) => {
+  if (String(process.env.ADMIN_PORTAL_DEV_SERVER || '').trim() === '1') {
+    return true
+  }
+
+  const serverConfig = server?.config?.server
+  return (
+    serverConfig?.port === 5174 &&
+    ['127.0.0.1', 'localhost'].includes(String(serverConfig?.host || ''))
+  )
+}
+
 const publicApiGuard = {
   name: 'block-admin-api-on-public-dev-server',
   configureServer(server) {
-    if (process.env.ADMIN_PORTAL_DEV_SERVER === '1') return
+    if (isAdminPortalServer(server)) return
 
     server.middlewares.use((req, res, next) => {
       const pathname = new URL(req.url || '/', 'http://localhost').pathname
