@@ -76,7 +76,7 @@ const currentYear = new Date().getFullYear();
               Hệ thống Học và Thi thử Luật Giao thông Đường bộ Trực tuyến
             </div>
             <div class="text-white-50 mt-2 border-top border-secondary border-opacity-25 pt-2 fs-xs">
-              Công nghệ: Vue.js 3, Bootstrap 5, node.js, MySQL 8
+              Công nghệ: Vue.js 3, Bootstrap 5, Node.js, MySQL 8
             </div>
           </div>
         </div>
