@@ -1,5 +1,5 @@
 <script setup>
-import { ref, reactive, onMounted, watch } from 'vue';
+import { ref, reactive, onMounted, onBeforeUnmount, watch } from 'vue';
 import apiClient, { resolveAssetUrl } from '../../services/api';
 import { useAuthStore } from '../../stores/auth';
 import { escapeHtml } from '../../utils/html';
@@ -7,12 +7,13 @@ import Swal from 'sweetalert2';
 
 const authStore = useAuthStore();
 const lastSelectedChapterStorageKey = `traffic_exam_admin_last_question_chapter_${authStore.user?.id || 'default'}`;
+const isCompactChapterOptions = ref(window.innerWidth < 1200);
 
 const getChapterOptionLabel = (chapter) => {
   const title = String(chapter.title || '')
     .trim();
   const hasChapterPrefix = /^Chương\s+(?:\d+|[IVXLCDM]+(?:\s+[A-Z])?)\s*:/i.test(title);
-  const maxTitleLength = 65;
+  const maxTitleLength = isCompactChapterOptions.value ? 32 : 65;
   const shortTitle = title.length > maxTitleLength
     ? `${title.slice(0, maxTitleLength - 1).trimEnd()}…`
     : title;
@@ -490,9 +491,18 @@ const handleToggleActive = async (q) => {
   }
 };
 
+const updateChapterOptionSize = () => {
+  isCompactChapterOptions.value = window.innerWidth < 1200;
+};
+
 onMounted(() => {
+  window.addEventListener('resize', updateChapterOptionSize);
   fetchChapters();
   fetchQuestions();
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', updateChapterOptionSize);
 });
 </script>
 

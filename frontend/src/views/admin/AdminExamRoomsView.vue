@@ -1061,7 +1061,7 @@ onMounted(() => {
               </div>
 
               <!-- Matrix Table -->
-              <div class="table-responsive border rounded-3 overflow-hidden">
+              <div class="table-responsive border rounded-3">
                 <table class="table table-hover align-middle mb-0">
                   <thead class="table-light text-secondary fs-xs text-uppercase border-bottom">
                     <tr>

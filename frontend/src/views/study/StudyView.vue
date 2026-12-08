@@ -197,7 +197,7 @@ watch(() => [route.query.group, route.query.chapter], async () => {
       </div>
 
       <!-- Quick Action: Go to 60 Paralysis Questions -->
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex flex-wrap align-items-center gap-2">
         <router-link :to="{ path: '/exam', query: { group: groupCode } }"
           class="btn btn-primary px-3 py-2 fw-semibold shadow-sm">
           <i class="bi bi-play-circle me-1"></i>Thi thử hạng {{ selectedGroup.label }}
@@ -284,7 +284,7 @@ watch(() => [route.query.group, route.query.chapter], async () => {
 
     <!-- Active Filter Info & Session Stats Bar -->
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 bg-light p-3 rounded-4 border mb-4">
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex flex-wrap align-items-center gap-2">
         <span class="badge bg-secondary rounded-pill px-3 py-2">
           Tổng số: {{ totalQuestions }} câu hỏi
         </span>
@@ -298,7 +298,7 @@ watch(() => [route.query.group, route.query.chapter], async () => {
       </div>
 
       <!-- Practice Session Stats Counter -->
-      <div v-if="studyMode === 'practice'" class="d-flex align-items-center gap-2">
+      <div v-if="studyMode === 'practice'" class="d-flex flex-wrap align-items-center gap-2">
         <span class="small fw-semibold text-secondary">Tiến độ trang này:</span>
         <span class="badge bg-white text-dark border px-2 py-1">
           {{ stats.answered }}/{{ questions.length }} đã trả lời

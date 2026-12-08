@@ -255,25 +255,25 @@ onMounted(() => {
     <!-- 2. WEAK CHAPTERS RECOMMENDATION BOX -->
     <div 
       v-if="stats.weakChapters && stats.weakChapters.length > 0" 
-      class="card border border-warning-subtle shadow-sm rounded-4 p-4 mb-4 bg-warning-subtle"
+      class="weak-recommendation-card card border border-warning-subtle shadow-sm rounded-4 p-4 mb-4 bg-warning-subtle"
     >
       <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-        <div class="d-flex align-items-start gap-3">
+        <div class="weak-recommendation-content d-flex align-items-start gap-3">
           <div class="p-2 rounded-3 bg-warning text-dark flex-shrink-0">
             <i class="bi bi-lightbulb-fill fs-4"></i>
           </div>
-          <div>
+          <div class="weak-recommendation-text">
             <h5 class="fw-bold text-dark mb-1">
               Phân Tích Trọng Tâm Cần Ôn Tập
             </h5>
             <p class="text-secondary small mb-2">
               Dựa trên các bài thi đã làm, hệ thống nhận thấy bạn thường trả lời sai ở các chương lý thuyết sau:
             </p>
-            <div class="d-flex flex-wrap gap-2">
+            <div class="weak-chapter-list d-flex flex-wrap gap-2">
               <span 
                 v-for="ch in stats.weakChapters" 
                 :key="ch.id"
-                class="badge bg-white text-danger border border-danger-subtle px-3 py-2 rounded-pill small"
+                class="weak-chapter-badge badge bg-white text-danger border border-danger-subtle px-3 py-2 rounded-pill small"
               >
                 <i class="bi bi-exclamation-circle-fill me-1"></i>{{ ch.title }} (Sai {{ ch.wrongCount }} câu)
               </span>
@@ -281,7 +281,7 @@ onMounted(() => {
           </div>
         </div>
 
-        <div class="flex-shrink-0">
+        <div class="weak-recommendation-action flex-shrink-0">
           <router-link :to="selectedGroup ? `/study?group=${groupCode}` : '/exam'" class="btn btn-warning text-dark fw-bold px-3 py-2 shadow-sm">
             <i class="bi bi-book me-1"></i> {{ selectedGroup ? 'Ôn tập theo hạng' : 'Chọn hạng để ôn tập' }}
           </router-link>

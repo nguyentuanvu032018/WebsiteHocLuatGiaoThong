@@ -356,7 +356,7 @@ watch(() => route.query.vehicle, (newVal) => {
                 {{ getVehicleBadge(fine.vehicleType).text }}
               </span>
 
-              <span class="badge bg-light text-secondary border px-2 py-1 rounded-pill fs-xxs">
+              <span class="fine-legal-reference badge bg-light text-secondary border px-2 py-1 rounded-pill fs-xxs">
                 <i class="bi bi-book me-1"></i> {{ fine.legalReference }}
               </span>
             </div>

@@ -249,7 +249,7 @@ onBeforeUnmount(() => {
         <div class="card-body p-4 p-lg-5 text-white position-relative">
           <div class="row align-items-center">
             <div class="col-lg-8">
-              <span class="badge bg-white text-primary px-3 py-1 rounded-pill fw-bold mb-2 shadow-sm">
+              <span class="recognition-model-badge badge bg-white text-primary px-3 py-1 rounded-pill fw-bold mb-2 shadow-sm">
                 AI Computer Vision • ResNet-50
               </span>
               <h2 class="fw-bolder mb-2">Nhận Diện Biển Báo Giao Thông Bằng AI</h2>
@@ -308,7 +308,7 @@ onBeforeUnmount(() => {
                   </div>
                   <h5 class="fw-bold mb-1 text-dark">Kéo thả ảnh biển báo vào đây</h5>
                   <p class="text-secondary small mb-3">hoặc nhấn để duyệt tệp tin từ máy tính / điện thoại của bạn</p>
-                  <span class="badge bg-light text-secondary border px-3 py-2 rounded-pill small">
+                  <span class="recognition-upload-badge badge bg-light text-secondary border px-3 py-2 rounded-pill small">
                     Hỗ trợ JPG, PNG, WEBP (Tối đa 10MB)
                   </span>
                 </div>

@@ -452,6 +452,64 @@ a {
   }
 }
 
+.weak-recommendation-content {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.weak-recommendation-text {
+  min-width: 0;
+}
+
+.weak-chapter-list {
+  min-width: 0;
+}
+
+.weak-chapter-badge {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767.98px) {
+  .weak-recommendation-card {
+    padding: 1rem !important;
+  }
+
+  .weak-recommendation-content {
+    width: 100%;
+  }
+
+  .weak-recommendation-action,
+  .weak-recommendation-action .btn {
+    width: 100%;
+  }
+
+  .weak-recommendation-action .btn {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .weak-recommendation-content {
+    gap: 0.75rem !important;
+  }
+
+  .weak-recommendation-content > .rounded-3 {
+    padding: 0.55rem !important;
+  }
+
+  .weak-recommendation-content > .rounded-3 i {
+    font-size: 1.1rem !important;
+  }
+
+  .weak-chapter-badge {
+    width: 100%;
+  }
+}
+
 .navbar-custom {
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(12px);
@@ -729,6 +787,24 @@ a {
   border-radius: 10px;
   cursor: pointer;
   font-weight: 500;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+
+.recognition-model-badge {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.recognition-upload-badge,
+.fine-legal-reference {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .study-chapter-pill:hover {
